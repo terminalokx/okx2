@@ -122,6 +122,8 @@ kbd{font-family:inherit;font-size:12px;color:var(--muted);margin-left:auto}
 .chart-info,.chart-bottom{justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;padding:8px 12px;color:var(--muted);font-variant-numeric:tabular-nums}
 #ohlc{white-space:pre-wrap;color:var(--text);font-size:12px}
 .chart-area{height:clamp(435px,calc(100dvh - 287px),890px);position:relative;overflow:hidden}
+.chart-style-preview{height:55px;border:1px solid var(--line);border-radius:6px;background:var(--preview-bg);display:flex;align-items:center;justify-content:center;gap:13px;margin:4px 0 8px;overflow:hidden}
+.style-candle{position:relative;width:9px;height:20px;background:var(--candle-color);border-radius:1px}.style-candle::before{content:"";position:absolute;width:1px;left:4px;top:-5px;bottom:-5px;background:var(--candle-color)}.style-candle.up{--candle-color:var(--preview-up);transform:translateY(3px)}.style-candle.down{--candle-color:var(--preview-down);transform:translateY(-2px)}.style-candle.tall{height:29px;transform:translateY(-4px)}.style-candle.short{height:13px;transform:translateY(1px)}
 .chart-area>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline:none;z-index:1}
 #tool-hint{position:absolute;left:12px;bottom:33px;max-width:calc(100% - 100px);pointer-events:none;z-index:2;color:var(--muted);font-size:10px;background:color-mix(in srgb,var(--chart) 85%,transparent);padding:2px}
 #empty-chart{position:absolute;z-index:3;top:40%;width:100%;text-align:center;color:var(--muted)}
@@ -528,7 +530,9 @@ textarea{resize:vertical;line-height:1.5}
 <label><input id="use-network" type="checkbox" checked> Оновлювати графік кожні 5 с</label>
 <p class="small-note">Дані надходять з OKX, поки вкладка активна. Вимкніть для роботи з імпортованими свічками без мережі.</p></details>
 <details class="settings" open><summary>Вигляд графіка</summary>
-<label>Тема<select id="theme"><option value="dark">Темна</option><option value="light">Світла</option></select></label>
+<label>Тема інтерфейсу<select id="theme"><option value="dark">Темна</option><option value="light">Світла</option></select></label>
+<label>Стиль свічкового графіка<select id="chart-style"><option value="classic">1. Класичний темний</option><option value="black">2. Чорний OLED</option><option value="midnight">3. Опівнічний синій</option><option value="graphite">4. Графіт</option><option value="violet">5. Фіолетовий</option><option value="forest">6. Лісовий</option><option value="light">7. Класичний світлий</option><option value="paper">8. Пісочний</option><option value="ice">9. Крижаний</option><option value="mono">10. Монохромний</option></select></label>
+<div id="chart-style-preview" aria-label="Попередній перегляд кольорів" class="chart-style-preview"><span class="style-candle up"></span><span class="style-candle down"></span><span class="style-candle up tall"></span><span class="style-candle down short"></span><span class="style-candle up tall"></span></div><p class="small-note">Фон, свічки, сітка й цінова шкала. Стиль зберігається автоматично.</p>
 <label><input id="grid-on" type="checkbox"> Сітка</label>
 <label><input id="volume-on" type="checkbox"> Обсяг</label>
 <label><input id="auto-props" type="checkbox"> Відкривати властивості при виборі</label>
@@ -1354,7 +1358,7 @@ async function exportSnapshot({symbol,bar,items,settings,view,chart_image}){
     'trades.csv':csvData(trades,['id','symbol','bar','side','time','time_utc','entry','stop','take','no_take','no_stop','entry_time','entry_time_utc','fill','qty','exit_time','exit_time_utc','exit','status','reason','closed_by','pnl','fixed_pnl','fees','unrealized','ambiguous']),
     'profit_standard.csv':csvData(results?.curve||[],['trade','profit']),
     'profit_100usdt.csv':csvData(results?.curve100||[],['trade','profit']),
-    'README_UA.md':'# '+symbol+' · '+bar+'\n\nanalysis.json містить параметри та результати. project.json відновлює малюнки через «Імпорт». У fibonacci_bands.csv наведено межі та кольори смуг Fibonacci. У fibonacci_minima.csv наведено фактичні мінімуми свічок у межах Fibonacci. Файл candles.csv імпортуйте на графіку цього символу й інтервалу. Файли candles_ІНТЕРВАЛ.csv містять додаткові свічки для угод інших таймфреймів монети. Результати в USD. Для автономної перевірки розпакуйте ZIP і виконайте node replay.cjs за наявності Node.js 18+.\n\n'+warnings.join('\n'),
+    'README_UA.md':'# '+symbol+' · '+bar+'\n\nanalysis.json містить параметри та результати. project.json відновлює малюнки через «Імпорт». У fibonacci_bands.csv наведено межі та кольори смуг Fibonacci. У fibonacci_minima.csv наведено фактичні мінімуми свічок у межах Fibonacci до часової координати точки 0 (без самої свічки точки 0). Файл candles.csv імпортуйте на графіку цього символу й інтервалу. Файли candles_ІНТЕРВАЛ.csv містять додаткові свічки для угод інших таймфреймів монети. Результати в USD. Для автономної перевірки розпакуйте ZIP і виконайте node replay.cjs за наявності Node.js 18+.\n\n'+warnings.join('\n'),
     'replay.cjs':[simulationCode,'const INTERVALS='+JSON.stringify(INTERVALS)+';',orderByTime.toString(),simulateSnapshot.toString(),
       "const fs=require('node:fs'),snapshot=require('./analysis.json'),datasets={};",
       "for(const [bar,name] of Object.entries(snapshot.candle_files)){",
@@ -1453,6 +1457,7 @@ function checkedExtras(raw={}){
       for(const opt of ['tools','grid','volume','auto','quick','showDetail'])if(typeof v[opt]==='boolean')ui[opt]=v[opt];
       for(const opt of ['width','details','quickX','quickY'])if(Number.isFinite(v[opt]))ui[opt]=v[opt];
       if(['light','dark'].includes(v.theme))ui.theme=v.theme;
+      if(Object.hasOwn(CHART_STYLES,v.chartStyle))ui.chartStyle=v.chartStyle;
       if(['top','top100','custom','cache'].includes(v.list))ui.list=v.list;
       if(['weak','strong'].includes(v.magnet))ui.magnet=v.magnet;
       if([null,'watch','alerts','tree','notes','calendar','trades','settings','properties','help'].includes(v.panel))ui.panel=v.panel;
@@ -1653,16 +1658,30 @@ function setupTransfers(){
 <script>
 // chart.js
 'use strict';
-// Actual candle low within the drawn Fibonacci time and price bounds.
+const CHART_STYLES=Object.freeze({
+  classic:Object.freeze({bg:'#12161e',up:'#28b99c',down:'#ea6677',grid:'#252932',text:'#b2b5be',light:false,cross:'#71829b',min:'#ffd166',minBg:'#282318'}),
+  black:Object.freeze({bg:'#000000',up:'#00d084',down:'#ff526c',grid:'#1e2529',text:'#b9c3cd',light:false,cross:'#71829b',min:'#ffd166',minBg:'#282318'}),
+  midnight:Object.freeze({bg:'#0b1429',up:'#4bd3ff',down:'#ff7697',grid:'#1e2c48',text:'#b7c9e5',light:false,cross:'#71829b',min:'#ffd166',minBg:'#282318'}),
+  graphite:Object.freeze({bg:'#202124',up:'#c6e6a0',down:'#e6a4a0',grid:'#34363b',text:'#c9cbd0',light:false,cross:'#71829b',min:'#ffd166',minBg:'#282318'}),
+  violet:Object.freeze({bg:'#1d142c',up:'#b5a2ff',down:'#ff8dba',grid:'#372647',text:'#d0c2e2',light:false,cross:'#71829b',min:'#ffd166',minBg:'#282318'}),
+  forest:Object.freeze({bg:'#101f1a',up:'#8be5a0',down:'#f5a16d',grid:'#294139',text:'#bbd4c5',light:false,cross:'#71829b',min:'#ffd166',minBg:'#282318'}),
+  light:Object.freeze({bg:'#ffffff',up:'#008b75',down:'#d13d51',grid:'#e7e9ed',text:'#424651',light:true,cross:'#8295a5',min:'#8c5500',minBg:'#fff7df'}),
+  paper:Object.freeze({bg:'#f6efe1',up:'#26715a',down:'#bd5338',grid:'#e1d7c4',text:'#655a4a',light:true,cross:'#8295a5',min:'#8c5500',minBg:'#fff7df'}),
+  ice:Object.freeze({bg:'#edf5fc',up:'#176cc2',down:'#bd4c79',grid:'#d4e3ef',text:'#405c74',light:true,cross:'#8295a5',min:'#8c5500',minBg:'#fff7df'}),
+  mono:Object.freeze({bg:'#101010',up:'#eeeeee',down:'#777777',grid:'#292929',text:'#bcbcbc',light:false,cross:'#71829b',min:'#ffd166',minBg:'#282318'})
+});
+const chartStyleKey=(key,fallback='classic')=>Object.hasOwn(CHART_STYLES,key)?key:fallback;
+// Actual candle low within the drawn Fibonacci price bounds, strictly before the 0 anchor in time.
 function fibonacciMinimum(bars,o){
   const [a,b]=o.points||[];if(!a||!b||a.price===b.price||!bars.length)return null;
   const levels=o.levels||[0,.236,.382,.5,.618,.786,1];if(!levels.length)return null;
   const priceAt=v=>a.price+(b.price-a.price)*(o.reverse?1-v:v);
   const prices=levels.map(priceAt),lo=Math.min(...prices),hi=Math.max(...prices);
-  const start=Math.min(a.time,b.time),end=Math.max(a.time,b.time),eps=Math.max(Math.abs(lo),Math.abs(hi))*1e-12;
+  const start=Math.min(a.time,b.time),end=(o.reverse?b:a).time,eps=Math.max(Math.abs(lo),Math.abs(hi))*1e-12;
+  if(end<=start)return null;
   let l=0,r=bars.length;while(l<r){const m=(l+r)>>>1;if(bars[m].timestamp<start)l=m+1;else r=m}
   let low=Infinity,index=-1;
-  for(let i=l;i<bars.length&&bars[i].timestamp<=end;i++){
+  for(let i=l;i<bars.length&&bars[i].timestamp<end;i++){
     const price=bars[i].low;
     if(Number.isFinite(price)&&price>=lo-eps&&price<=hi+eps&&price<low){low=price;index=i}
   }
@@ -1670,11 +1689,12 @@ function fibonacciMinimum(bars,o){
   const ratio=(low-a.price)/(b.price-a.price);
   return {price:low,level:o.reverse?1-ratio:ratio,index,timestamp:bars[index].timestamp};
 }
+function contrastText(hex){const rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]>.179?'#000000':'#ffffff'}
 class ManualChart {
   constructor(canvas, hooks={}) {
     this.canvas=canvas;this.ctx=canvas.getContext('2d');this.hooks=hooks;this.bars=[];this.items=[];this.tool='cursor';this.pending=[];this.selected=null;this.count=100;this.end=0;this.hover=null;this.drag=null;this.scaleY=1;this.magnet='off';this.magnetTemporary=false;this.magnetRadius=10;
     this.cursorMode='cursor';this.hiddenIds=new Set();this.hideMode='';this.locked=false;
-    this.fibLowCache=new WeakMap();this.keepDrawing=false;this.grid=true;this.volume=true;this.light=false;this.ruler=null;this.zoomHistory=[];
+    this.fibLowCache=new WeakMap();this.keepDrawing=false;this.grid=true;this.volume=true;this.styleKey='classic';this.palette=CHART_STYLES.classic;this.light=false;this.ruler=null;this.zoomHistory=[];
     this.ro=new ResizeObserver(()=>this.draw());this.ro.observe(canvas);
     canvas.addEventListener('pointerdown',e=>this.down(e));canvas.addEventListener('pointermove',e=>this.move(e));canvas.addEventListener('pointerup',e=>this.up(e));canvas.addEventListener('pointercancel',()=>{if(this.drag?.before)this.items=this.drag.before;this.drag=null;this.ruler=null;this.draw()});
     canvas.addEventListener('pointerleave',()=>{if(!this.drag){this.hover=null;this.hooks.onHover?.(this.bars.at(-1));this.draw()}});
@@ -1729,25 +1749,25 @@ class ManualChart {
   point(x,y){const i=Math.max(0,Math.min(this.bars.length-1,Math.round(this.start+(x-this.left)/this.step-.5)));return {time:this.bars[i]?.timestamp||0,price:Math.max(1e-12,this.hi-(y-this.top)/(this.plotBottom-this.top)*(this.hi-this.lo))}}
   pos(e){const r=this.canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
   line(a,b,color,width=1,dash=[]){const c=this.ctx;c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();c.setLineDash([])}
-  text(s,x,y,color=this.light?'#424651':'#b2b5be',align='left',font='10px ui-monospace,Consolas,monospace'){const c=this.ctx;c.fillStyle=color;c.font=font;c.textAlign=align;c.fillText(s,x,y)}
+  text(s,x,y,color=this.palette.text,align='left',font='10px ui-monospace,Consolas,monospace'){const c=this.ctx;c.fillStyle=color;c.font=font;c.textAlign=align;c.fillText(s,x,y)}
   number(n){if(!Number.isFinite(n))return '—';return n.toLocaleString('en-US',{maximumFractionDigits:n<1?7:n<100?4:2})}
-  draw(){this.dimensions();const c=this.ctx;c.clearRect(0,0,this.w,this.h);if(!this.bars.length){this.hooks.onDraw?.();return}
-    for(let j=0;j<=5;j++){const price=this.lo+(this.hi-this.lo)*j/5,y=this.y(price);this.line({x:this.left,y},{x:this.right,y},this.grid?(this.light?'#e7e9ed':'#252932'):'transparent');this.text(this.number(price),this.right+10,y+3)}
-    const interval=Math.max(1,Math.ceil(this.count/7));for(let i=Math.max(0,Math.ceil(this.start/interval)*interval);i<Math.min(this.bars.length,this.end);i+=interval){const x=this.xIndex(i);this.line({x,y:this.top},{x,y:this.bottom},this.grid?(this.light?'#e7e9ed':'#252932'):'transparent');const d=new Date(this.bars[i].timestamp);this.text(d.toISOString().slice(5,10)+' '+d.toISOString().slice(11,16),x,this.h-13,this.light?'#424651':'#b2b5be','center','9px ui-monospace,monospace')}
+  draw(){this.dimensions();const c=this.ctx,palette=this.palette;c.clearRect(0,0,this.w,this.h);c.fillStyle=palette.bg;c.fillRect(0,0,this.w,this.h);if(!this.bars.length){this.hooks.onDraw?.();return}
+    for(let j=0;j<=5;j++){const price=this.lo+(this.hi-this.lo)*j/5,y=this.y(price);this.line({x:this.left,y},{x:this.right,y},this.grid?palette.grid:'transparent');this.text(this.number(price),this.right+10,y+3)}
+    const interval=Math.max(1,Math.ceil(this.count/7));for(let i=Math.max(0,Math.ceil(this.start/interval)*interval);i<Math.min(this.bars.length,this.end);i+=interval){const x=this.xIndex(i);this.line({x,y:this.top},{x,y:this.bottom},this.grid?palette.grid:'transparent');const d=new Date(this.bars[i].timestamp);this.text(d.toISOString().slice(5,10)+' '+d.toISOString().slice(11,16),x,this.h-13,palette.text,'center','9px ui-monospace,monospace')}
     c.save();c.beginPath();c.rect(this.left,0,this.right-this.left,this.bottom);c.clip();
     const visible=this.bars.slice(Math.max(0,Math.floor(this.start)),Math.min(this.bars.length,Math.ceil(this.end))),maxV=Math.max(1,...visible.map(b=>b.volume));
-    for(let i=Math.max(0,Math.floor(this.start));i<Math.min(this.bars.length,this.end);i++){const b=this.bars[i],x=this.xIndex(i),up=b.close>=b.open,col=up?'#28b99c':'#ea6677',bw=Math.max(1,this.step*.65);this.line({x,y:this.y(b.high)},{x,y:this.y(b.low)},col,Math.min(1.2,bw));c.fillStyle=col;c.fillRect(x-bw/2,Math.min(this.y(b.open),this.y(b.close)),bw,Math.max(1,Math.abs(this.y(b.open)-this.y(b.close))));c.fillStyle=up?'#26b99b32':'#eb637732';const vh=b.volume/maxV*44;if(this.volume)c.fillRect(x-bw/2,this.bottom-vh,bw,vh)}
+    for(let i=Math.max(0,Math.floor(this.start));i<Math.min(this.bars.length,this.end);i++){const b=this.bars[i],x=this.xIndex(i),up=b.close>=b.open,col=up?palette.up:palette.down,bw=Math.max(1,this.step*.65);this.line({x,y:this.y(b.high)},{x,y:this.y(b.low)},col,Math.min(1.2,bw));c.fillStyle=col;c.fillRect(x-bw/2,Math.min(this.y(b.open),this.y(b.close)),bw,Math.max(1,Math.abs(this.y(b.open)-this.y(b.close))));c.fillStyle=col+'32';const vh=b.volume/maxV*44;if(this.volume)c.fillRect(x-bw/2,this.bottom-vh,bw,vh)}
     for(const item of this.items)if(!this.isHidden(item))this.drawItem(item,item.id===this.selected&&!this.locked);
     if(this.pending.length){const preview={id:'draft',type:this.itemType(),points:[...this.pending],...(this.hooks.defaults?.(this.tool)||{})};if(this.hover&&this.pending.length<this.pointCount())preview.points.push(this.anchor(this.hover.x,this.hover.y));this.drawItem(preview,true)}
     if(this.hover&&this.snappingType()){const snap=this.snapCandidate(this.hover.x,this.hover.y,this.snappingType());if(snap){const pt=this.xy(snap);c.beginPath();c.arc(pt.x,pt.y,6,0,Math.PI*2);c.fillStyle='#142238';c.fill();c.strokeStyle='#8cb6ff';c.lineWidth=2;c.stroke()}}
     if(this.drag?.mode==='brush')this.drawItem(this.drag.item,false);
     if(this.ruler)this.drawRuler();
-    c.restore();const last=this.bars.at(-1);const ly=this.y(last.close);if(ly>=this.top&&ly<this.plotBottom){this.line({x:this.left,y:ly},{x:this.right,y:ly},last.close>=last.open?'#268b77':'#a64757',1,[3,4]);c.fillStyle=last.close>=last.open?'#16866f':'#ad4555';c.fillRect(this.right,ly-10,84,20);this.text(this.number(last.close),this.right+5,ly+4,'#fff')}
+    c.restore();const last=this.bars.at(-1);const ly=this.y(last.close);if(ly>=this.top&&ly<this.plotBottom){this.line({x:this.left,y:ly},{x:this.right,y:ly},last.close>=last.open?palette.up:palette.down,1,[3,4]);const priceColor=last.close>=last.open?palette.up:palette.down;c.fillStyle=priceColor;c.fillRect(this.right,ly-10,84,20);this.text(this.number(last.close),this.right+5,ly+4,contrastText(priceColor))}
     if(this.hover&&this.hover.x<this.right&&this.hover.y<this.bottom){const {x,y}=this.hover;
       if(this.tool==='cursor'&&this.cursorMode!=='cursor'){
         if(this.cursorMode==='dot'){c.fillStyle='#2962ff';c.beginPath();c.arc(x,y,4,0,Math.PI*2);c.fill()}
         this.hooks.onHover?.(this.bars[Math.round(this.indexTime(this.point(x,y).time))]);
-      }else{this.line({x,y:this.top},{x,y:this.bottom},'#5c6a80',1,[3,4]);this.line({x:this.left,y},{x:this.right,y},'#5c6a80',1,[3,4]);const pt=this.snappingType()?this.anchor(x,y,this.snappingType()):this.point(x,y);c.fillStyle='#37465b';c.fillRect(this.right,y-10,84,20);this.text(this.number(pt.price),this.right+5,y+4,'#e0e8f6');const t=new Date(pt.time).toISOString().slice(0,16).replace('T',' ');c.fillStyle='#37465b';c.fillRect(Math.min(this.right-110,Math.max(0,x-60)),this.bottom+2,116,22);this.text(t,Math.min(this.right-52,Math.max(58,x)),this.bottom+17,'#d9e3f3','center','9px ui-monospace,monospace');const b=this.bars[Math.round(this.indexTime(pt.time))];this.hooks.onHover?.(b)}}
+      }else{this.line({x,y:this.top},{x,y:this.bottom},palette.cross,1,[3,4]);this.line({x:this.left,y},{x:this.right,y},palette.cross,1,[3,4]);const pt=this.snappingType()?this.anchor(x,y,this.snappingType()):this.point(x,y);c.fillStyle='#37465b';c.fillRect(this.right,y-10,84,20);this.text(this.number(pt.price),this.right+5,y+4,'#e0e8f6');const t=new Date(pt.time).toISOString().slice(0,16).replace('T',' ');c.fillStyle='#37465b';c.fillRect(Math.min(this.right-110,Math.max(0,x-60)),this.bottom+2,116,22);this.text(t,Math.min(this.right-52,Math.max(58,x)),this.bottom+17,'#d9e3f3','center','9px ui-monospace,monospace');const b=this.bars[Math.round(this.indexTime(pt.time))];this.hooks.onHover?.(b)}}
     this.hooks.onDraw?.();
   }
   textLayout(o){
@@ -1815,7 +1835,7 @@ class ManualChart {
       });
       const minimum=this.fibMinimum(o);
       if(minimum){
-        const y=this.y(minimum.price),accent=this.light?'#9b6000':'#ffd166';
+        const y=this.y(minimum.price),accent=this.palette.min;
         const left=Math.max(x1,this.left),right=Math.min(x2,this.right);
         if(right>=left&&y>=this.top&&y<=this.plotBottom){
           this.line({x:left,y},{x:right,y},accent,1.8,[5,3]);
@@ -1827,7 +1847,7 @@ class ManualChart {
           c.save();c.font='bold 10px ui-monospace,monospace';c.textAlign='left';c.textBaseline='alphabetic';
           const width=c.measureText(label).width+10,tx=Math.max(this.left,Math.min(this.right-width,right-width));
           const ty=y+17<=this.plotBottom?y+13:y-6;
-          c.fillStyle=this.light?'#fff7df':'#282318';c.fillRect(tx,ty-11,width,15);
+          c.fillStyle=this.palette.minBg;c.fillRect(tx,ty-11,width,15);
           c.fillStyle=accent;c.fillText(label,tx+5,ty);c.restore();
         }
       }
@@ -1962,9 +1982,11 @@ function setupPanels(){
   const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
   const read=(key,fallback)=>{try{return JSON.parse(browserPrefs.getItem(key))??fallback}catch{return fallback}};
   const write=(key,value)=>{try{browserPrefs.setItem(key,JSON.stringify(value))}catch{toast('Браузер не зберіг локальні налаштування',true)}};
-  const defaults=()=>({panel:'watch',width:350,details:242,tools:true,theme:'dark',grid:true,volume:true,auto:true,
+  const defaults=()=>({panel:'watch',width:350,details:242,tools:true,theme:'dark',chartStyle:'classic',grid:true,volume:true,auto:true,
     chosen:{},pins:[],quick:false,magnet:'weak',list:'top',columns:['last','delta','pct'],showDetail:true});
-  const pref={...defaults(),...read('okx-ui-v2',{})};
+  const savedPref=read('okx-ui-v2',{});
+  const pref={...defaults(),...savedPref};
+  pref.chartStyle=chartStyleKey(savedPref.chartStyle,pref.theme==='light'?'light':'classic');
   const saveUI=()=>write('okx-ui-v2',pref);
   const small=matchMedia('(max-width: 960px)');
   const layout=one('.layout'),right=one('.right-panel'),tools=one('.tools');
@@ -2082,10 +2104,13 @@ function setupPanels(){
   function appearance(){
     chart.grid=$('grid-on').checked=pref.grid;chart.volume=$('volume-on').checked=pref.volume;
     $('auto-props').checked=pref.auto;$('theme').value=pref.theme;
-    chart.light=pref.theme==='light';document.documentElement.dataset.theme=pref.theme;chart.draw();
+    pref.chartStyle=chartStyleKey(pref.chartStyle);$('chart-style').value=pref.chartStyle;
+    chart.styleKey=pref.chartStyle;chart.palette=CHART_STYLES[pref.chartStyle];chart.light=chart.palette.light;
+    const preview=$('chart-style-preview');preview.style.setProperty('--preview-bg',chart.palette.bg);preview.style.setProperty('--preview-up',chart.palette.up);preview.style.setProperty('--preview-down',chart.palette.down);
+    document.documentElement.dataset.theme=pref.theme;chart.draw();
   }
-  for(const [id,key] of [['grid-on','grid'],['volume-on','volume'],['auto-props','auto'],['theme','theme']]){
-    $(id).onchange=()=>{pref[key]=key==='theme'?$(id).value:$(id).checked;appearance();saveUI()};
+  for(const [id,key] of [['grid-on','grid'],['volume-on','volume'],['auto-props','auto'],['theme','theme'],['chart-style','chartStyle']]){
+    $(id).onchange=()=>{pref[key]=['theme','chartStyle'].includes(key)?$(id).value:$(id).checked;appearance();saveUI()};
   }
   $('reset-view').onclick=()=>{
     Object.assign(pref,defaults(),{quickX:null,quickY:null});
@@ -3029,7 +3054,7 @@ async function exportAnalysis(){
     visible_first_ms:chart.bars[Math.max(0,Math.floor(chart.start))]?.timestamp??null,
     visible_last_ms:chart.bars[Math.min(chart.bars.length-1,Math.ceil(chart.end)-1)]?.timestamp??null,
     start_index:chart.start,end_index:chart.end,candle_count:chart.count,scale_y:chart.scaleY,magnet_mode:chart.magnet,
-    selected_id:chart.selected,canvas_width:chart.w,canvas_height:chart.h}};
+    chart_style:chart.styleKey,chart_palette:{...chart.palette},selected_id:chart.selected,canvas_width:chart.w,canvas_height:chart.h}};
   try{chart.draw();payload.chart_image=chart.canvas.toDataURL('image/png')}catch{/* Coordinates and candle data still allow analysis without a preview. */}
     await state.saveQueue;
     const archive=await exportSnapshot(payload);
