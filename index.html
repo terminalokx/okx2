@@ -1329,7 +1329,7 @@ async function exportSnapshot({symbol,bar,items,settings,view,chart_image}){
     if(o.type.startsWith('fib')){
       const [a,b]=o.points;
       const minimum=fibonacciMinimum(bars,o);
-      if(minimum)fibMinima.push({drawing_id:o.id,type:o.type,level:minimum.level,price:minimum.price,timestamp_ms:minimum.timestamp,time_utc:iso(minimum.timestamp)});
+      if(minimum)fibMinima.push({drawing_id:o.id,type:o.type,extremum:minimum.extremum,level:minimum.level,price:minimum.price,timestamp_ms:minimum.timestamp,time_utc:iso(minimum.timestamp)});
       const priceAt=level=>a.price+(b.price-a.price)*(o.reverse?1-level:level);
       for(const {from,to,key} of fibRanges(o.levels))bands.push({
         drawing_id:o.id,type:o.type,from_level:from,to_level:to,from_price:priceAt(from),to_price:priceAt(to),
@@ -1353,12 +1353,12 @@ async function exportSnapshot({symbol,bar,items,settings,view,chart_image}){
     ...Object.fromEntries(Object.entries(datasets).map(([tf,data])=>[files[tf],candlesCSV(data)])),
     'drawings.csv':csvData(points,['drawing_id','type','origin_bar','point_index','timestamp_ms','time_utc','price','color','no_take','no_stop','text','font_size','levels','reverse']),
     'fibonacci_bands.csv':csvData(bands,['drawing_id','type','from_level','to_level','from_price','to_price','bg_color','bg_opacity_pct']),
-    'fibonacci_minima.csv':csvData(fibMinima,['drawing_id','type','level','price','timestamp_ms','time_utc']),
+    'fibonacci_minima.csv':csvData(fibMinima,['drawing_id','type','level','price','timestamp_ms','time_utc','extremum']),
     'fibonacci_levels.csv':csvData(fib,['drawing_id','type','level','price','start_ms','end_ms','reverse','color','bg_color','bg_opacity_pct']),
     'trades.csv':csvData(trades,['id','symbol','bar','side','time','time_utc','entry','stop','take','no_take','no_stop','entry_time','entry_time_utc','fill','qty','exit_time','exit_time_utc','exit','status','reason','closed_by','pnl','fixed_pnl','fees','unrealized','ambiguous']),
     'profit_standard.csv':csvData(results?.curve||[],['trade','profit']),
     'profit_100usdt.csv':csvData(results?.curve100||[],['trade','profit']),
-    'README_UA.md':'# '+symbol+' · '+bar+'\n\nanalysis.json містить параметри та результати. project.json відновлює малюнки через «Імпорт». У fibonacci_bands.csv наведено межі та кольори смуг Fibonacci. У fibonacci_minima.csv наведено фактичні мінімуми свічок у межах Fibonacci до часової координати точки 0 (без самої свічки точки 0). Файл candles.csv імпортуйте на графіку цього символу й інтервалу. Файли candles_ІНТЕРВАЛ.csv містять додаткові свічки для угод інших таймфреймів монети. Результати в USD. Для автономної перевірки розпакуйте ZIP і виконайте node replay.cjs за наявності Node.js 18+.\n\n'+warnings.join('\n'),
+    'README_UA.md':'# '+symbol+' · '+bar+'\n\nanalysis.json містить параметри та результати. project.json відновлює малюнки через «Імпорт». У fibonacci_bands.csv наведено межі та кольори смуг Fibonacci. У fibonacci_minima.csv наведено фактичні екстремуми свічок у межах усієї області Fibonacci (min — найнижчий Low, якщо друга точка вища за першу; max — найвищий High, якщо друга точка нижча за першу). Назву файлу збережено для сумісності. Файл candles.csv імпортуйте на графіку цього символу й інтервалу. Файли candles_ІНТЕРВАЛ.csv містять додаткові свічки для угод інших таймфреймів монети. Результати в USD. Для автономної перевірки розпакуйте ZIP і виконайте node replay.cjs за наявності Node.js 18+.\n\n'+warnings.join('\n'),
     'replay.cjs':[simulationCode,'const INTERVALS='+JSON.stringify(INTERVALS)+';',orderByTime.toString(),simulateSnapshot.toString(),
       "const fs=require('node:fs'),snapshot=require('./analysis.json'),datasets={};",
       "for(const [bar,name] of Object.entries(snapshot.candle_files)){",
@@ -1671,23 +1671,23 @@ const CHART_STYLES=Object.freeze({
   mono:Object.freeze({bg:'#101010',up:'#eeeeee',down:'#777777',grid:'#292929',text:'#bcbcbc',light:false,cross:'#71829b',min:'#ffd166',minBg:'#282318'})
 });
 const chartStyleKey=(key,fallback='classic')=>Object.hasOwn(CHART_STYLES,key)?key:fallback;
-// Actual candle low within the drawn Fibonacci price bounds, strictly before the 0 anchor in time.
+// Candle extremum inside the full drawn Fibonacci area, including both time anchors.
 function fibonacciMinimum(bars,o){
   const [a,b]=o.points||[];if(!a||!b||a.price===b.price||!bars.length)return null;
   const levels=o.levels||[0,.236,.382,.5,.618,.786,1];if(!levels.length)return null;
   const priceAt=v=>a.price+(b.price-a.price)*(o.reverse?1-v:v);
   const prices=levels.map(priceAt),lo=Math.min(...prices),hi=Math.max(...prices);
-  const start=Math.min(a.time,b.time),end=(o.reverse?b:a).time,eps=Math.max(Math.abs(lo),Math.abs(hi))*1e-12;
-  if(end<=start)return null;
+  const start=Math.min(a.time,b.time),end=Math.max(a.time,b.time),eps=Math.max(Math.abs(lo),Math.abs(hi))*1e-12;
+  const descending=b.price<a.price;
   let l=0,r=bars.length;while(l<r){const m=(l+r)>>>1;if(bars[m].timestamp<start)l=m+1;else r=m}
-  let low=Infinity,index=-1;
-  for(let i=l;i<bars.length&&bars[i].timestamp<end;i++){
-    const price=bars[i].low;
-    if(Number.isFinite(price)&&price>=lo-eps&&price<=hi+eps&&price<low){low=price;index=i}
+  let extreme=descending?-Infinity:Infinity,index=-1;
+  for(let i=l;i<bars.length&&bars[i].timestamp<=end;i++){
+    const price=descending?bars[i].high:bars[i].low;
+    if(Number.isFinite(price)&&price>=lo-eps&&price<=hi+eps&&(descending?price>extreme:price<extreme)){extreme=price;index=i}
   }
   if(index<0)return null;
-  const ratio=(low-a.price)/(b.price-a.price);
-  return {price:low,level:o.reverse?1-ratio:ratio,index,timestamp:bars[index].timestamp};
+  const ratio=(extreme-a.price)/(b.price-a.price);
+  return {price:extreme,level:o.reverse?1-ratio:ratio,index,timestamp:bars[index].timestamp,extremum:descending?'max':'min'};
 }
 function contrastText(hex){const rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]>.179?'#000000':'#ffffff'}
 class ManualChart {
@@ -1843,7 +1843,7 @@ class ManualChart {
           if(mx>=this.left&&mx<=this.right){c.fillStyle=accent;c.beginPath();c.arc(mx,y,3.5,0,Math.PI*2);c.fill()}
           const level=Number(minimum.level.toFixed(6));
           const price=minimum.price.toLocaleString('en-US',{maximumSignificantDigits:15,useGrouping:false});
-          const label='MIN · Fib '+level+' · '+price;
+          const label=(minimum.extremum==='max'?'MAX':'MIN')+' · Fib '+level+' · '+price;
           c.save();c.font='bold 10px ui-monospace,monospace';c.textAlign='left';c.textBaseline='alphabetic';
           const width=c.measureText(label).width+10,tx=Math.max(this.left,Math.min(this.right-width,right-width));
           const ty=y+17<=this.plotBottom?y+13:y-6;
