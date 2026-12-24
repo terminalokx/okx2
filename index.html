@@ -372,6 +372,47 @@ textarea{resize:vertical;line-height:1.5}
 .band-row input[type=color]::-webkit-color-swatch-wrapper{padding:0}
 .band-row input[type=color]::-webkit-color-swatch{border:0;border-radius:3px}
 .band-row input[type=color]::-moz-color-swatch{border:0;border-radius:3px}
+
+/* Compact header, chart overlay and symmetric side-panel controls. */
+header{height:auto;min-height:50px;gap:8px;flex-wrap:wrap;padding-block:4px}
+header .brand{flex:none;gap:8px}
+header .badge{display:inline-block;white-space:nowrap}
+header .chart-toolbar{flex:1 1 auto;min-width:0;min-height:0;justify-content:flex-start;gap:8px;border:0;padding:0;flex-wrap:nowrap}
+header .instrument{gap:6px;flex:none}
+header .timeframes{flex:none;gap:1px}
+header .timeframes button{padding:5px 6px}
+header .chart-actions{margin-left:0;flex:none;gap:0}
+header .chart-actions .icon-btn{width:28px;height:30px}
+header .header-right{flex:none;margin-left:auto;gap:6px}
+.chart-area{height:clamp(435px,calc(100dvh - var(--header) - 157px),970px);background:var(--plot-bg,var(--chart))}
+.chart-area .chart-info{position:absolute;z-index:2;top:4px;left:12px;right:90px;padding:0;gap:2px 12px;justify-content:flex-start;align-items:baseline;pointer-events:none;background:transparent;color:var(--plot-text,var(--muted));text-shadow:0 0 3px var(--plot-bg,var(--chart));font-size:11px}
+.chart-area #ohlc{color:inherit;padding:0;white-space:normal;font-size:12px}
+#collapse-right{height:18px;width:26px}
+#collapse-right .ico{height:15px}
+#show-right{position:absolute;top:33%;right:0;width:20px;background:var(--soft);z-index:4}
+#show-right .ico{width:18px}
+@media(max-width:1250px){
+  header .chart-toolbar{order:3;flex:1 0 100%;flex-wrap:wrap;gap:4px 12px}
+  header .chart-actions{margin-left:auto}
+}
+@media(max-width:960px){
+  .chart-area{height:clamp(390px,calc(100dvh - var(--header) - 150px),820px)}
+  .layout.no-right .right-panel{right:0}
+}
+@media(max-width:700px){
+  header{min-height:44px;gap:3px;padding:3px 6px}
+  header .brand{gap:5px}
+  header .badge{padding-left:5px;font-size:9px}
+  header .header-right{gap:3px}
+  header .header-right button{padding:5px 4px;font-size:10px}
+  header .chart-toolbar{gap:3px 5px}
+  header .timeframes{order:0;width:auto;justify-content:flex-start;flex:1 1 auto;flex-wrap:wrap}
+  header .timeframes button{padding:4px;font-size:11px}
+  header .chart-actions{margin-left:0}
+  header .chart-actions .icon-btn{width:25px;height:26px}
+  .chart-area .chart-info{left:6px;right:85px;font-size:10px;gap:1px 8px}
+  .chart-area #ohlc{font-size:10px}
+}
 </style></head><body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
   <symbol id="icon-cursor" viewBox="0 0 24 24"><path d="M12 1v8m0 6v8M1 12h8m6 0h8"/></symbol>
@@ -431,7 +472,7 @@ textarea{resize:vertical;line-height:1.5}
   <symbol id="icon-grip" viewBox="0 0 24 24"><path d="M9 5v.5m0 6v.5m0 6v.5M15 5v.5m0 6v.5m0 6v.5"/></symbol>
 </svg>
 
-<header><div class="brand"><span class="brand-icon">◈</span><div>MRAZ <span class="subbrand">TERMINAL</span></div><span class="badge">v3.3</span></div><div class="header-right"><span class="dot"></span> <span id="save-status" role="status">У браузері</span> <button id="export-analysis" class="primary" title="ZIP з малюнками, угодами монети й свічками відповідних інтервалів">Дані графіка ↓</button><button id="export">Експорт ↓</button><button id="import" title="Копія браузера, проєкт JSON або свічки CSV">Імпорт ↑</button><input id="import-file" type="file" accept=".json,application/json,.csv,text/csv" hidden></div></header>
+<header><div class="brand"><span class="brand-icon">◈</span><div>MRAZ <span class="subbrand">TERMINAL</span></div><span class="badge">v3.3</span></div><div class="chart-toolbar"><div class="instrument"><strong id="instrument">BTCUSDT.P</strong><span>OKX · Безстроковий контракт</span></div><div class="timeframes"><button data-bar="1m">1хв</button><button data-bar="5m">5хв</button><button data-bar="15m">15хв</button><button data-bar="30m">30хв</button><button data-bar="1H" class="active">1г</button><button data-bar="4H">4г</button><button data-bar="1Dutc">1д</button></div><div class="chart-actions"><button id="undo" class="icon-btn" aria-label="Скасувати · Ctrl+Z" data-tip="Скасувати · Ctrl+Z" ><svg class="ico" aria-hidden="true"><use href="#icon-undo"/></svg></button><button id="redo" class="icon-btn" aria-label="Повторити · Ctrl+Y" data-tip="Повторити · Ctrl+Y" ><svg class="ico" aria-hidden="true"><use href="#icon-redo"/></svg></button><button id="refresh" class="icon-btn" aria-label="Оновити свічки" data-tip="Оновити свічки" ><svg class="ico" aria-hidden="true"><use href="#icon-refresh"/></svg></button><button id="fit" class="icon-btn" aria-label="До останньої свічки" data-tip="До останньої свічки" ><svg class="ico" aria-hidden="true"><use href="#icon-fit"/></svg></button></div></div><div class="header-right"><span class="dot"></span> <span id="save-status" role="status">У браузері</span> <button id="export-analysis" class="primary" title="ZIP з малюнками, угодами монети й свічками відповідних інтервалів">Дані графіка ↓</button><button id="export">Експорт ↓</button><button id="import" title="Копія браузера, проєкт JSON або свічки CSV">Імпорт ↑</button><input id="import-file" type="file" accept=".json,application/json,.csv,text/csv" hidden></div></header>
 <div id="storage-warning" role="alert" hidden></div><div id="transfer-status" role="status" hidden></div>
 <dialog id="export-options" aria-label="Експорт даних">
 <div class="panel-title"><h2>Експорт даних</h2><button id="close-export" class="icon-btn" aria-label="Закрити">✕</button></div>
@@ -458,8 +499,8 @@ textarea{resize:vertical;line-height:1.5}
 <hr>
 <div class="tool-group" data-group="remove"><button id="pick-remove" class="icon-btn" aria-label="Видалення" data-tip="Видалення" ><svg class="ico" aria-hidden="true"><use href="#icon-trash"/></svg></button><button id="more-remove" class="icon-btn" aria-label="Видалення" data-tip="Видалення" aria-expanded="false" aria-controls="menu-remove"><svg class="ico" aria-hidden="true"><use href="#icon-right"/></svg></button></div>
 </div><div class="rail-foot"><button id="favorites" class="icon-btn" aria-label="Обрані інструменти" data-tip="Обрані інструменти" ><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button><button id="collapse-tools" class="icon-btn" aria-label="Сховати інструменти" data-tip="Сховати інструменти" ><svg class="ico" aria-hidden="true"><use href="#icon-left"/></svg></button></div></aside>
-<main><div class="chart-toolbar"><div class="instrument"><strong id="instrument">BTCUSDT.P</strong><span>OKX · Безстроковий контракт</span></div><div class="timeframes"><button data-bar="1m">1хв</button><button data-bar="5m">5хв</button><button data-bar="15m">15хв</button><button data-bar="30m">30хв</button><button data-bar="1H" class="active">1г</button><button data-bar="4H">4г</button><button data-bar="1Dutc">1д</button></div><div class="chart-actions"><button id="undo" class="icon-btn" aria-label="Скасувати · Ctrl+Z" data-tip="Скасувати · Ctrl+Z" ><svg class="ico" aria-hidden="true"><use href="#icon-undo"/></svg></button><button id="redo" class="icon-btn" aria-label="Повторити · Ctrl+Y" data-tip="Повторити · Ctrl+Y" ><svg class="ico" aria-hidden="true"><use href="#icon-redo"/></svg></button><button id="refresh" class="icon-btn" aria-label="Оновити свічки" data-tip="Оновити свічки" ><svg class="ico" aria-hidden="true"><use href="#icon-refresh"/></svg></button><button id="fit" class="icon-btn" aria-label="До останньої свічки" data-tip="До останньої свічки" ><svg class="ico" aria-hidden="true"><use href="#icon-fit"/></svg></button></div></div>
-<div class="chart-info"><span id="ohlc">Завантаження свічок…</span><span id="source">Кеш</span></div><div class="chart-area"><button id="show-tools" class="icon-btn" aria-label="Показати інструменти" data-tip="Показати інструменти" hidden><svg class="ico" aria-hidden="true"><use href="#icon-right"/></svg></button><div id="quick-tools" hidden></div><canvas id="chart" tabindex="0" aria-label="Свічковий графік. Виберіть інструмент, потім поставте точки мишею."></canvas><div id="chart-text-editor" class="chart-text-editor" hidden><textarea id="chart-text-input" rows="2" maxlength="2000" aria-label="Редагувати текст на графіку" spellcheck="false"></textarea><div class="inline-text-actions"><span>Ctrl+Enter · Esc</span><button id="chart-text-save" type="button" title="Зберегти текст · Ctrl+Enter" aria-label="Зберегти текст">✓</button><button id="chart-text-cancel" type="button" title="Скасувати редагування · Esc" aria-label="Скасувати редагування">✕</button></div></div><div id="empty-chart" hidden><div id="empty-message">Завантаження…</div><button id="load-first">Завантажити з OKX</button> <button class="primary" id="empty-import">Імпорт даних</button></div><span id="tool-hint"></span></div><div class="chart-bottom"><span><span id="coverage">—</span> <span id="history-status" role="status"></span></span><span>UTC <span class="sep">|</span> <button id="sync">Синхронізувати всю історію</button></span></div>
+<main>
+<div class="chart-area"><div class="chart-info"><span id="ohlc">Завантаження свічок…</span><span id="source">Кеш</span></div><button id="show-tools" class="icon-btn" aria-label="Показати інструменти" data-tip="Показати інструменти" hidden><svg class="ico" aria-hidden="true"><use href="#icon-right"/></svg></button><button id="show-right" class="icon-btn" aria-label="Показати праву панель" data-tip="Показати праву панель" aria-controls="right-rail" aria-expanded="false" hidden><svg class="ico" aria-hidden="true"><use href="#icon-left"/></svg></button><div id="quick-tools" hidden></div><canvas id="chart" tabindex="0" aria-label="Свічковий графік. Виберіть інструмент, потім поставте точки мишею."></canvas><div id="chart-text-editor" class="chart-text-editor" hidden><textarea id="chart-text-input" rows="2" maxlength="2000" aria-label="Редагувати текст на графіку" spellcheck="false"></textarea><div class="inline-text-actions"><span>Ctrl+Enter · Esc</span><button id="chart-text-save" type="button" title="Зберегти текст · Ctrl+Enter" aria-label="Зберегти текст">✓</button><button id="chart-text-cancel" type="button" title="Скасувати редагування · Esc" aria-label="Скасувати редагування">✕</button></div></div><div id="empty-chart" hidden><div id="empty-message">Завантаження…</div><button id="load-first">Завантажити з OKX</button> <button class="primary" id="empty-import">Імпорт даних</button></div><span id="tool-hint"></span></div><div class="chart-bottom"><span><span id="coverage">—</span> <span id="history-status" role="status"></span></span><span>UTC <span class="sep">|</span> <button id="sync">Синхронізувати всю історію</button></span></div>
 <section class="tester"><div class="section-head"><div><h2>Результати ручної стратегії <span id="trade-count">0 угод</span></h2><div class="strategy-filter"><strong id="result-symbol"></strong>
 <select id="result-scope" aria-label="Таймфрейми для розрахунку"><option value="coin">Усі таймфрейми</option><option value="chart" id="current-scope">Поточний графік</option></select></div></div><div><button id="csv" disabled>CSV ↓</button><button id="recalc" class="primary">Перерахувати</button></div></div><div id="stats" class="stats"></div><div class="curve-grid"><div class="curve-box"><div class="graph-title"><strong id="standard-title">Позиція 100 USDT</strong><span>Дохід, USD</span></div><canvas id="curve"></canvas><div class="axis-caption">Кількість закритих угод</div></div><div class="curve-box"><div class="graph-title"><strong>Позиція завжди 100 USDT</strong><span>Дохід, USD</span></div><canvas id="curve100"></canvas><div class="axis-caption">Кількість закритих угод</div></div></div><div class="table-wrap"><table><thead><tr><th>№ / Напрям</th><th>Інтервал</th><th>Вхід UTC</th><th>Ціна входу</th><th>Stop Loss</th><th>Take Profit</th><th>Вихід UTC</th><th>Стан</th><th>P&L, USD</th><th>При 100 USDT</th></tr></thead><tbody id="trades"></tbody></table></div><p class="model-note">Малюнки й угоди монети видно на всіх таймфреймах. Для кожної угоди враховуються свічки й зустрічні входи з її початкового інтервалу. Вхід — лімітна заявка з початку вибраної свічки. OHLC не показує порядок цін усередині свічки: за замовчуванням стоп має пріоритет. Funding і округлення до лоту не враховано. Long2 / Short2 — без SL і TP, закриття за наступним фактичним зустрічним входом. Угоди одного напряму можуть перекриватися. Ліміт капіталу не застосовується. Просадка — за закритими угодами.</p></section></main>
 <aside class="right-panel" aria-label="Бічна панель" hidden>
@@ -541,7 +582,7 @@ textarea{resize:vertical;line-height:1.5}
 <div class="panel-title"><h2>Гарячі клавіші</h2><button class="icon-btn dismiss" aria-label="Закрити"><svg class="ico" aria-hidden="true"><use href="#icon-close"/></svg></button></div>
 <div class="sheet"><p>Стрілка біля інструмента відкриває групу. Зірочка додає інструмент до обраних.</p><div id="key-list"></div></div></section>
 </aside>
-<aside class="rail right-rail" aria-label="Панелі термінала">
+<aside id="right-rail" class="rail right-rail" aria-label="Панелі термінала">
 <button id="toggle-watch" class="icon-btn" aria-label="Список спостереження" data-tip="Список спостереження" data-panel="watch" aria-controls="pane-watch" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#icon-watch"/></svg></button>
 <button id="toggle-alerts" class="icon-btn" aria-label="Сповіщення" data-tip="Сповіщення" data-panel="alerts" aria-controls="pane-alerts" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#icon-alerts"/></svg></button>
 <button id="toggle-tree" class="icon-btn" aria-label="Дерево об’єктів і дані" data-tip="Дерево об’єктів і дані" data-panel="tree" aria-controls="pane-tree" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#icon-tree"/></svg></button>
@@ -551,7 +592,7 @@ textarea{resize:vertical;line-height:1.5}
 <button id="toggle-trades" class="icon-btn" aria-label="Угоди" data-tip="Угоди" data-panel="trades" aria-controls="pane-trades" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#icon-trades"/></svg></button>
 <hr><button id="toggle-settings" class="icon-btn" aria-label="Налаштування" data-tip="Налаштування" data-panel="settings" aria-controls="pane-settings" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg></button>
 <button id="toggle-help" class="icon-btn" aria-label="Гарячі клавіші" data-tip="Гарячі клавіші" data-panel="help" aria-controls="pane-help" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#icon-help"/></svg></button>
-</aside></div>
+<div class="rail-foot"><button id="collapse-right" class="icon-btn" aria-label="Сховати праву панель" data-tip="Сховати праву панель" aria-controls="right-rail" aria-expanded="true"><svg class="ico" aria-hidden="true"><use href="#icon-right"/></svg></button></div></aside></div>
 <section hidden class="flyout cursor" id="menu-cursor" aria-label="Курсори">
 <h3>Курсори</h3>
 <div class="option"><button data-tool="cursor" data-name="Перехрестя"><svg class="ico" aria-hidden="true"><use href="#icon-cursor"/></svg><span>Перехрестя</span><kbd>Esc</kbd></button><button id="pin-cursor" class="icon-btn" aria-label="Додати до обраного" data-tip="Додати до обраного" data-pin="cursor"><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button></div>
@@ -1454,7 +1495,7 @@ function checkedExtras(raw={}){
       ['above','below'].includes(a.condition)&&Number.isFinite(a.price)&&a.price>0&&Number.isFinite(a.created)&&(!a.fired||Number.isSafeInteger(a.fired)&&a.fired>0&&a.fired<8640000000000000));
     if(k==='okx-ui-v2'&&v&&typeof v==='object'){
       const ui={};
-      for(const opt of ['tools','grid','volume','auto','quick','showDetail'])if(typeof v[opt]==='boolean')ui[opt]=v[opt];
+      for(const opt of ['tools','rightRail','grid','volume','auto','quick','showDetail'])if(typeof v[opt]==='boolean')ui[opt]=v[opt];
       for(const opt of ['width','details','quickX','quickY'])if(Number.isFinite(v[opt]))ui[opt]=v[opt];
       if(['light','dark'].includes(v.theme))ui.theme=v.theme;
       if(Object.hasOwn(CHART_STYLES,v.chartStyle))ui.chartStyle=v.chartStyle;
@@ -1982,14 +2023,18 @@ function setupPanels(){
   const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
   const read=(key,fallback)=>{try{return JSON.parse(browserPrefs.getItem(key))??fallback}catch{return fallback}};
   const write=(key,value)=>{try{browserPrefs.setItem(key,JSON.stringify(value))}catch{toast('Браузер не зберіг локальні налаштування',true)}};
-  const defaults=()=>({panel:'watch',width:350,details:242,tools:true,theme:'dark',chartStyle:'classic',grid:true,volume:true,auto:true,
+  const defaults=()=>({panel:'watch',width:350,details:242,tools:true,rightRail:true,theme:'dark',chartStyle:'classic',grid:true,volume:true,auto:true,
     chosen:{},pins:[],quick:false,magnet:'weak',list:'top',columns:['last','delta','pct'],showDetail:true});
   const savedPref=read('okx-ui-v2',{});
   const pref={...defaults(),...savedPref};
   pref.chartStyle=chartStyleKey(savedPref.chartStyle,pref.theme==='light'?'light':'classic');
   const saveUI=()=>write('okx-ui-v2',pref);
   const small=matchMedia('(max-width: 960px)');
-  const layout=one('.layout'),right=one('.right-panel'),tools=one('.tools');
+  const layout=one('.layout'),right=one('.right-panel'),tools=one('.tools'),rightRail=$('right-rail');
+  let lastRightPanel;
+  const header=one('header');
+  const sizeHeader=()=>document.documentElement.style.setProperty('--header',header.offsetHeight+'px');
+  sizeHeader();new ResizeObserver(sizeHeader).observe(header);
   const active=(el,on)=>{el.classList.toggle('active',!!on);el.setAttribute('aria-pressed',String(!!on))};
   const label=(el,text)=>{el.dataset.tip=text;el.setAttribute('aria-label',text)};
   const buttons=all('.flyout [data-tool]');
@@ -2062,9 +2107,12 @@ function setupPanels(){
     $('symbol-detail').hidden=$('detail-split').hidden=!pref.showDetail;
     $('toggle-detail').textContent=pref.showDetail?'Сховати деталі':'Показати деталі';
     layout.classList.toggle('no-tools',!pref.tools);tools.hidden=!pref.tools;$('show-tools').hidden=pref.tools;
+    layout.classList.toggle('no-right',!pref.rightRail);rightRail.hidden=!pref.rightRail;$('show-right').hidden=pref.rightRail;
+    $('collapse-right').setAttribute('aria-expanded',String(pref.rightRail));$('show-right').setAttribute('aria-expanded',String(pref.rightRail));
   }
   function open(name,remember=true){
     dismiss();setTipOff();
+    if(name&&!pref.rightRail){if(remember)pref.rightRail=true;else name=null}
     current=name&&$('pane-'+name)?name:null;
     layout.classList.toggle('panel-open',!!current);right.hidden=!current;
     all('[data-panel]').forEach(b=>{
@@ -2101,11 +2149,14 @@ function setupPanels(){
   splitter($('splitter'),'width','clientX',284,()=>Math.min(620,innerWidth-520));
   splitter($('detail-split'),'details','clientY',92,()=>right.clientHeight-182);
   $('collapse-tools').onclick=$('show-tools').onclick=()=>{pref.tools=!pref.tools;geometry();saveUI()};
+  $('collapse-right').onclick=()=>{lastRightPanel=current;pref.rightRail=false;open(null,false);saveUI();$('show-right').focus({preventScroll:true})};
+  $('show-right').onclick=()=>{pref.rightRail=true;open(lastRightPanel!==undefined?lastRightPanel:(small.matches?null:pref.panel),false);saveUI();$('collapse-right').focus({preventScroll:true})};
   function appearance(){
     chart.grid=$('grid-on').checked=pref.grid;chart.volume=$('volume-on').checked=pref.volume;
     $('auto-props').checked=pref.auto;$('theme').value=pref.theme;
     pref.chartStyle=chartStyleKey(pref.chartStyle);$('chart-style').value=pref.chartStyle;
     chart.styleKey=pref.chartStyle;chart.palette=CHART_STYLES[pref.chartStyle];chart.light=chart.palette.light;
+    const area=one('.chart-area');area.style.setProperty('--plot-bg',chart.palette.bg);area.style.setProperty('--plot-text',chart.palette.text);
     const preview=$('chart-style-preview');preview.style.setProperty('--preview-bg',chart.palette.bg);preview.style.setProperty('--preview-up',chart.palette.up);preview.style.setProperty('--preview-down',chart.palette.down);
     document.documentElement.dataset.theme=pref.theme;chart.draw();
   }
@@ -2113,7 +2164,7 @@ function setupPanels(){
     $(id).onchange=()=>{pref[key]=['theme','chartStyle'].includes(key)?$(id).value:$(id).checked;appearance();saveUI()};
   }
   $('reset-view').onclick=()=>{
-    Object.assign(pref,defaults(),{quickX:null,quickY:null});
+    Object.assign(pref,defaults(),{quickX:null,quickY:null});lastRightPanel=undefined;
     chart.locked=chart.keepDrawing=false;chart.hideMode='';chart.hiddenIds.clear();
     sortKey=null;chart.cursorMode='cursor';choose('cursor');visibility();toggles();refreshGroups();quick();appearance();
     open(small.matches?'settings':'watch',false);watch();saveUI();
@@ -2199,7 +2250,7 @@ function setupPanels(){
   function positionQuick(){
     const el=$('quick-tools');if(el.hidden)return;
     el.style.left=clamp(pref.quickX??24,0,Math.max(0,el.parentElement.clientWidth-el.offsetWidth))+'px';
-    el.style.top=clamp(pref.quickY??16,0,Math.max(0,el.parentElement.clientHeight-el.offsetHeight))+'px';
+    el.style.top=clamp(pref.quickY??42,0,Math.max(0,el.parentElement.clientHeight-el.offsetHeight))+'px';
   }
   function quick(){
     const el=$('quick-tools');
