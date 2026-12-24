@@ -423,6 +423,7 @@ header .header-right{flex:none;margin-left:auto;gap:6px}
   <symbol id="icon-horizontal" viewBox="0 0 24 24"><path d="M1 12h9m4 0h9m-13 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></symbol>
   <symbol id="icon-vertical" viewBox="0 0 24 24"><path d="M12 1v9m0 4v9m-2-11a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></symbol>
   <symbol id="icon-fib1" viewBox="0 0 24 24"><path d="M2 4h16m4 0a2 2 0 1 0-4 0a2 2 0 1 0 4 0M2 8h20M2 12h15M2 16h20M6 20h16M2 20a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></symbol>
+  <symbol id="icon-fib3" viewBox="0 0 24 24"><path d="M2 12h20"/></symbol>
   <symbol id="icon-fib2" viewBox="0 0 24 24"><path d="M2 4h16m4 0a2 2 0 1 0-4 0a2 2 0 1 0 4 0M2 8h20M2 12h15M2 16h20M6 20h16M2 20a2 2 0 1 0 4 0a2 2 0 1 0-4 0M6 18l3-3m2-2 3-3m1-1 3-3"/></symbol>
   <symbol id="icon-xabcd" viewBox="0 0 24 24"><path d="M4 7l3 10m2 0 3-5m2-3 4-4m2 1 1 11M5 6l6 4m3 2 6 6M2 5a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0M6 19a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0M11 10.5a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0M17.5 4a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0M19.5 19a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0"/></symbol>
   <symbol id="icon-abcd" viewBox="0 0 24 24"><path d="M3 18l5-12 7 11 6-13M3 18l12-1M8 6l13-2"/></symbol>
@@ -610,6 +611,7 @@ header .header-right{flex:none;margin-left:auto;gap:6px}
 <h3>Фібоначчі</h3>
 <div class="option"><button data-tool="fib1" data-name="Рівні Fibonacci A"><svg class="ico" aria-hidden="true"><use href="#icon-fib1"/></svg><span>Рівні Fibonacci A</span><kbd>F</kbd></button><button id="pin-fib1" class="icon-btn" aria-label="Додати до обраного" data-tip="Додати до обраного" data-pin="fib1"><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button></div>
 <div class="option"><button data-tool="fib2" data-name="Рівні Fibonacci B"><svg class="ico" aria-hidden="true"><use href="#icon-fib2"/></svg><span>Рівні Fibonacci B</span><kbd>G</kbd></button><button id="pin-fib2" class="icon-btn" aria-label="Додати до обраного" data-tip="Додати до обраного" data-pin="fib2"><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button></div>
+<div class="option"><button data-tool="fib3" data-name="Fibonacci 0.5"><svg class="ico" aria-hidden="true"><use href="#icon-fib3"/></svg><span>Fibonacci 0.5</span><kbd></kbd></button><button id="pin-fib3" class="icon-btn" aria-label="Додати до обраного" data-tip="Додати до обраного" data-pin="fib3"><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button></div>
 <hr><button id="edit-fibs"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg>Налаштувати рівні</button></section>
 <section hidden class="flyout patterns" id="menu-patterns" aria-label="Патерни">
 <h3>Патерни</h3>
@@ -1714,6 +1716,7 @@ const CHART_STYLES=Object.freeze({
 const chartStyleKey=(key,fallback='classic')=>Object.hasOwn(CHART_STYLES,key)?key:fallback;
 // Candle extremum inside the full drawn Fibonacci area, including both time anchors.
 function fibonacciMinimum(bars,o){
+  if(o.type==='fib3')return null;
   const [a,b]=o.points||[];if(!a||!b||a.price===b.price||!bars.length)return null;
   const levels=o.levels||[0,.236,.382,.5,.618,.786,1];if(!levels.length)return null;
   const priceAt=v=>a.price+(b.price-a.price)*(o.reverse?1-v:v);
@@ -1772,7 +1775,7 @@ class ManualChart {
   anchor(x,y,type=this.itemType()){const snap=this.snapCandidate(x,y,type);return snap?{time:snap.time,price:snap.price}:this.point(x,y)}
   itemType(tool=this.tool){if(['sticker','note'].includes(tool))return 'text';return ['long2','long-no-take'].includes(tool)?'long':['short2','short-no-take'].includes(tool)?'short':tool}
   pointCount(tool=this.tool){const type=this.itemType(tool);if(type==='xabcd')return 5;if(type==='abcd')return 4;return ['horizontal','vertical','text'].includes(type)?1:['long','short'].includes(type)?(this.hooks.defaults?.(tool)?.noStop?1:this.hooks.defaults?.(tool)?.noTake?2:3):2}
-  hint(){const names={cursor:'',horizontal:'Клацніть на потрібному рівні ціни',vertical:'Клацніть на потрібній свічці',trend:'Вкажіть початок і кінець трендової лінії',text:'Текст: клацніть на графіку, потім введіть напис у властивостях',fib1:'Fib A: вкажіть дві опорні точки',fib2:'Fib B: вкажіть дві опорні точки',long:['LONG: вкажіть точку входу','LONG: вкажіть стоп нижче входу','LONG: вкажіть тейк вище входу'],short:['SHORT: вкажіть точку входу','SHORT: вкажіть стоп вище входу','SHORT: вкажіть тейк нижче входу']};const type=this.itemType();if(['long','short'].includes(type)&&this.hooks.defaults?.(this.tool)?.noTake)names[type]=[type.toUpperCase()+' без TP: вкажіть точку входу',type.toUpperCase()+' без TP: вкажіть стоп — завершення угоди'];if(['long','short'].includes(type)&&this.hooks.defaults?.(this.tool)?.noStop)names[type]=[type.toUpperCase()+'2: вкажіть точку входу — без SL та TP'];Object.assign(names,{brush:'Утримуйте кнопку миші, щоб малювати',rectangle:'Вкажіть протилежні кути прямокутника',ellipse:'Вкажіть два кути області еліпса',arrow:'Вкажіть початок і кінець стрілки',
+  hint(){const names={cursor:'',horizontal:'Клацніть на потрібному рівні ціни',vertical:'Клацніть на потрібній свічці',trend:'Вкажіть початок і кінець трендової лінії',text:'Текст: клацніть на графіку, потім введіть напис у властивостях',fib1:'Fib A: вкажіть дві опорні точки',fib2:'Fib B: вкажіть дві опорні точки',fib3:'Fib 0.5: вкажіть дві опорні точки',long:['LONG: вкажіть точку входу','LONG: вкажіть стоп нижче входу','LONG: вкажіть тейк вище входу'],short:['SHORT: вкажіть точку входу','SHORT: вкажіть стоп вище входу','SHORT: вкажіть тейк нижче входу']};const type=this.itemType();if(['long','short'].includes(type)&&this.hooks.defaults?.(this.tool)?.noTake)names[type]=[type.toUpperCase()+' без TP: вкажіть точку входу',type.toUpperCase()+' без TP: вкажіть стоп — завершення угоди'];if(['long','short'].includes(type)&&this.hooks.defaults?.(this.tool)?.noStop)names[type]=[type.toUpperCase()+'2: вкажіть точку входу — без SL та TP'];Object.assign(names,{brush:'Утримуйте кнопку миші, щоб малювати',rectangle:'Вкажіть протилежні кути прямокутника',ellipse:'Вкажіть два кути області еліпса',arrow:'Вкажіть початок і кінець стрілки',
     abcd:'ABCD · точка '+(this.pending.length+1)+' з 4',xabcd:'XABCD · точка '+(this.pending.length+1)+' з 5',
     zoom:'Виділіть ділянку графіка мишею',measure:'Перетягніть лінійку між двома точками',text:'Клацніть на графіку та введіть текст'});
     let h=this.tool==='sticker'?'Клацніть, щоб розмістити піктограму':this.tool==='cursor'&&this.cursorMode==='eraser'?'Клацніть об’єкт, щоб видалити його':names[type];const mode=this.effectiveMagnet();this.hooks.onHint?.(h?(Array.isArray(h)?h[Math.min(2,this.pending.length)]:h)+(mode==='off'?'':' · Магніт: '+(mode==='weak'?'легкий':'сильний')):'')}
@@ -1850,7 +1853,10 @@ class ManualChart {
       else c.ellipse((a.x+b.x)/2,(a.y+b.y)/2,Math.abs(b.x-a.x)/2,Math.abs(b.y-a.y)/2,0,0,Math.PI*2);
       c.fill();c.stroke();
     }
-    if(o.type.startsWith('fib')&&b){
+    if(o.type==='fib3'&&b){
+      const y=(a.y+b.y)/2;
+      this.line({x:Math.min(a.x,b.x),y},{x:Math.max(a.x,b.x),y},col,1);
+    }else if(o.type.startsWith('fib')&&b){
       const x1=Math.min(a.x,b.x),x2=Math.max(a.x,b.x);
       const levels=o.levels||[0,.236,.382,.5,.618,.786,1];
       const yAt=v=>a.y+(b.y-a.y)*(o.reverse?1-v:v);
@@ -1882,9 +1888,7 @@ class ManualChart {
           this.line({x:left,y},{x:right,y},accent,1.8,[5,3]);
           const mx=this.xIndex(minimum.index);
           if(mx>=this.left&&mx<=this.right){c.fillStyle=accent;c.beginPath();c.arc(mx,y,3.5,0,Math.PI*2);c.fill()}
-          const level=Number(minimum.level.toFixed(6));
-          const price=minimum.price.toLocaleString('en-US',{maximumSignificantDigits:15,useGrouping:false});
-          const label=(minimum.extremum==='max'?'MAX':'MIN')+' · Fib '+level+' · '+price;
+          const label=minimum.level.toFixed(2).replace(/^-0\.00$/,'0.00');
           c.save();c.font='bold 10px ui-monospace,monospace';c.textAlign='left';c.textBaseline='alphabetic';
           const width=c.measureText(label).width+10,tx=Math.max(this.left,Math.min(this.right-width,right-width));
           const ty=y+17<=this.plotBottom?y+13:y-6;
@@ -1946,7 +1950,7 @@ class ManualChart {
       const w=Math.abs(b.x-a.x)/2+5,h=Math.abs(b.y-a.y)/2+5;
       hit=o.type==='rectangle'?dx<=w&&dy<=h:(dx/w)**2+(dy/h)**2<=1;
     }else if(['xabcd','abcd','brush'].includes(o.type))hit=p.some((v,i)=>i&&this.distance(pt,p[i-1],v)<7);
-    else if(['trend','arrow'].includes(o.type)&&p[1])hit=this.distance(pt,p[0],p[1])<7;else if(o.type.startsWith('fib')&&p[1]){const x1=Math.min(p[0].x,p[1].x),x2=Math.max(p[0].x,p[1].x);hit=pt.x>=x1-5&&pt.x<=x2+5&&(o.levels||[]).some(v=>Math.abs(pt.y-(p[0].y+(p[1].y-p[0].y)*(o.reverse?1-v:v)))<6)}else if((o.type==='long'||o.type==='short')&&p[0]){hit=pt.x>=p[0].x-5&&pt.x<=this.tradeRight(o,p)+5&&(o.noStop?Math.abs(pt.y-p[0].y)<7:pt.y>=Math.min(...p.map(v=>v.y))-6&&pt.y<=Math.max(...p.map(v=>v.y))+6)}if(hit)return {id:o.id,handle:null}}
+    else if(['trend','arrow'].includes(o.type)&&p[1])hit=this.distance(pt,p[0],p[1])<7;else if(o.type.startsWith('fib')&&p[1]){const x1=Math.min(p[0].x,p[1].x),x2=Math.max(p[0].x,p[1].x);hit=pt.x>=x1-5&&pt.x<=x2+5&&(o.type==='fib3'?[0.5]:(o.levels||[])).some(v=>Math.abs(pt.y-(p[0].y+(p[1].y-p[0].y)*(o.reverse?1-v:v)))<6)}else if((o.type==='long'||o.type==='short')&&p[0]){hit=pt.x>=p[0].x-5&&pt.x<=this.tradeRight(o,p)+5&&(o.noStop?Math.abs(pt.y-p[0].y)<7:pt.y>=Math.min(...p.map(v=>v.y))-6&&pt.y<=Math.max(...p.map(v=>v.y))+6)}if(hit)return {id:o.id,handle:null}}
     return null}
   down(e){if(!this.bars.length||e.button!==0)return;this.magnetTemporary=!!(e.ctrlKey||e.metaKey);this.canvas.focus();const pos=this.pos(e);if(pos.x>this.right){this.drag={mode:'scale',y:pos.y,scale:this.scaleY};this.canvas.setPointerCapture(e.pointerId);return}if(pos.y>this.bottom)return;
     this.ruler=null;
@@ -2573,7 +2577,7 @@ const fmt=(n,d=2)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:d,min
 const price=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:n<1?8:5});
 const stamp=t=>t?new Date(t).toISOString().slice(0,16).replace('T',' '):'—';
 let panels;
-const names={brush:'Пензель',rectangle:'Прямокутник',ellipse:'Еліпс',arrow:'Стрілка',xabcd:'Патерн XABCD',abcd:'Патерн ABCD',horizontal:'Горизонтальна лінія',vertical:'Вертикальна лінія',trend:'Трендова лінія',fib1:'Fibonacci A',fib2:'Fibonacci B',long:'LONG',short:'SHORT',text:'Текст'};
+const names={brush:'Пензель',rectangle:'Прямокутник',ellipse:'Еліпс',arrow:'Стрілка',xabcd:'Патерн XABCD',abcd:'Патерн ABCD',horizontal:'Горизонтальна лінія',vertical:'Вертикальна лінія',trend:'Трендова лінія',fib1:'Fibonacci A',fib2:'Fibonacci B',fib3:'Fibonacci 0.5',long:'LONG',short:'SHORT',text:'Текст'};
 const state={origins:new Set(),ready:false,symbol:'BTC-USDT-SWAP',bar:'1H',generation:0,revision:0,result:null,resultScope:'coin',undo:[],redo:[],saveQueue:Promise.resolve(),rank:null,cached:[],syncing:false,calcTimer:null,olderRequest:null,olderStoppedAt:null,olderRetryAt:0,inlineText:null,textClipboard:null,textPasteCount:0,textPasteAnchor:null};
 let settings={size:100,initial:1000,fee:5,slip:0,policy:'stop',noTake:false,magnet:'off',fib1:{levels:[0,.236,.382,.5,.618,.786,1],color:'#64a5ff',bgColor:'#64a5ff',bgOpacity:10},fib2:{levels:[0,.382,.618,1,1.272,1.618,2.618],color:'#bc91ff',bgColor:'#bc91ff',bgOpacity:10}};
 try{const saved=readLocal('okx-manual-settings-v1');if(saved)settings=checkedSettings(saved)}catch{}
@@ -2674,7 +2678,7 @@ function changed(before){
   state.undo.push(cleanItems(before));if(state.undo.length>70)state.undo.shift();state.redo=[];state.revision++;save();scheduleCalc();panels?.sync()}
 const chart=new ManualChart($('chart'),{bar:()=>state.bar,defaults:tool=>['sticker','note','text'].includes(tool)?
     {color:chart.light?'#282c38':'#d3e0f4',text:tool==='sticker'?panels.sticker:tool==='note'?'Нотатка':'Текст',fontSize:tool==='sticker'?26:16}:
-    tool.startsWith('fib')?{...structuredClone(settings[tool]),extend:false,reverse:false}:{color:'#4686f7',...(['long','short','long2','short2','long-no-take','short-no-take'].includes(tool)?{noTake:tool.endsWith('-no-take')||tool.endsWith('2'),noStop:tool.endsWith('2')}:{})},onChange:changed,onSelect:id=>{properties(id);panels?.selection(id)},
+    tool==='fib3'?{levels:[0.5],color:'#64a5ff',extend:false,reverse:false,bgOpacity:0}:tool.startsWith('fib')?{...structuredClone(settings[tool]),extend:false,reverse:false}:{color:'#4686f7',...(['long','short','long2','short2','long-no-take','short-no-take'].includes(tool)?{noTake:tool.endsWith('-no-take')||tool.endsWith('2'),noStop:tool.endsWith('2')}:{})},onChange:changed,onSelect:id=>{properties(id);panels?.selection(id)},
   onPending:()=>panels?.sync(),onErase:()=>removeSelected(),onVisibility:()=>panels?.visibility(),onZoom:on=>{$('zoom-out').hidden=!on},onTool:tool=>toolButtons(tool),onHint:s=>$('tool-hint').textContent=s,onError:s=>toast(s,true),onDraw:positionInlineText,onEdit:id=>{properties(id);if(chart.items.find(o=>o.id===id)?.type==='text'){beginInlineText(id);return}panels?.open('properties');const input=$('properties').querySelector('textarea,input');input?.focus();if(selected()?.type==='text')input?.select()},onHover:b=>ohlc(b),onNeedOlder:loadOlder});
 function toolButtons(t){if(panels){panels.tool(t);return}for(const b of document.querySelectorAll('[data-tool]'))b.classList.toggle('active',b.dataset.tool===t)}
 function setMagnetMode(mode,persist=true){
@@ -2875,7 +2879,7 @@ function properties(id){
   const o=chart.items.find(x=>x.id===id);panels?.sync();
   $('selection-kind').textContent=o?(o.noStop?o.type.toUpperCase()+'2':names[o.type]):'—';
   if(!o){$('properties').innerHTML='<p class="small-note">Клацніть на лінії чи зоні угоди, щоб змінити її. Опорні точки можна перетягувати.</p>';return}
-  const trade=['long','short'].includes(o.type),fib=o.type.startsWith('fib');let html='';if(o.type==='text')html+=`<label>Ваш текст<textarea id="object-text" rows="4" maxlength="2000" placeholder="Введіть напис для графіка">${esc(o.text??'Текст')}</textarea></label><label>Розмір шрифту<input id="object-font-size" type="number" min="8" max="72" step="1" value="${o.fontSize??16}"></label>`;
+  const trade=['long','short'].includes(o.type),fib=o.type.startsWith('fib')&&o.type!=='fib3';let html='';if(o.type==='text')html+=`<label>Ваш текст<textarea id="object-text" rows="4" maxlength="2000" placeholder="Введіть напис для графіка">${esc(o.text??'Текст')}</textarea></label><label>Розмір шрифту<input id="object-font-size" type="number" min="8" max="72" step="1" value="${o.fontSize??16}"></label>`;
   (o.type==='brush'?[]:trade?o.points.slice(0,1):o.points).forEach((p,i)=>{
     const title=trade?'Вхід':`Точка ${i+1}`;
     html+=`<label>${title} · ціна<input data-price="${i}" type="number" min="0.000000001" step="any" value="${p.price}"></label>`;
@@ -2933,7 +2937,7 @@ function clearChart(){const before=chart.snapshot();chart.drag=null;chart.setIte
 function undo(redo=false){const from=redo?state.redo:state.undo,to=redo?state.undo:state.redo;if(!from.length)return;to.push(cleanItems());chart.setItems(from.pop());state.revision++;properties(null);save();scheduleCalc()}
 function parseLevels(v){const tokens=v.split(/[,;\s]+/).filter(Boolean);if(!tokens.length||tokens.length>40)throw Error('Вкажіть від 1 до 40 рівнів');const a=tokens.map(Number);if(a.some(x=>!Number.isFinite(x)||Math.abs(x)>100))throw Error('Рівні мають бути числами від −100 до 100');return [...new Set(a)]}
 function validateText(o){if(typeof o.text!=='string'||!o.text.trim()||o.text.length>2000||o.text.split('\n').length>50)throw Error('Введіть від 1 до 2000 символів, не більше 50 рядків');if(!Number.isInteger(o.fontSize)||o.fontSize<8||o.fontSize>72)throw Error('Розмір шрифту: ціле число від 8 до 72')}
-function validateItems(items,shared=false){if(!Array.isArray(items)||items.length>(shared?1000*Object.keys(INTERVALS).length:1000))throw Error('Некоректний список об’єктів');const ids=new Set();return items.map(o=>{if(!o||typeof o.type!=='string'||!Object.hasOwn(names,o.type)||typeof o.id!=='string'||!o.id.length||o.id.length>100||ids.has(o.id))throw Error('Некоректний об’єкт / повтор ID');ids.add(o.id);const n=o.type==='brush'?Math.max(2,Math.min(512,o.points?.length??0)):o.type==='abcd'?4:o.type==='xabcd'?5:['horizontal','vertical','text'].includes(o.type)?1:['long','short'].includes(o.type)?(o.noStop===true?1:o.noTake===true?2:3):2;if(!Array.isArray(o.points)||o.points.length!==n||o.points.some(p=>!Number.isFinite(p.time)||p.time<=0||p.time>8640000000000000||!Number.isFinite(p.price)||p.price<=0||p.price>1e12))throw Error('Некоректні координати');if(['long','short'].includes(o.type)&&((o.noTake!==undefined&&typeof o.noTake!=='boolean')||(o.noStop!==undefined&&typeof o.noStop!=='boolean')||!chart.validTrade(o)))throw Error('Некоректна угода');const item={id:o.id,type:o.type,points:o.points.map(p=>({time:p.time,price:p.price})),color:/^#[a-fA-F0-9]{6}$/.test(o.color)?o.color:'#64a5ff'};if(['long','short'].includes(o.type)){item.noTake=o.noTake===true;item.noStop=o.noStop===true}if(o.type==='text'){item.text=o.text;item.fontSize=o.fontSize??16;validateText(item)}if(o.type.startsWith('fib')){item.levels=parseLevels((o.levels||[]).join(','));item.extend=false;item.reverse=!!o.reverse;if(o.bgColor!=null||o.bgOpacity!=null||o.bgBands!=null)Object.assign(item,fibBackground({...o,levels:item.levels}))}if(shared){
+function validateItems(items,shared=false){if(!Array.isArray(items)||items.length>(shared?1000*Object.keys(INTERVALS).length:1000))throw Error('Некоректний список об’єктів');const ids=new Set();return items.map(o=>{if(!o||typeof o.type!=='string'||!Object.hasOwn(names,o.type)||typeof o.id!=='string'||!o.id.length||o.id.length>100||ids.has(o.id))throw Error('Некоректний об’єкт / повтор ID');ids.add(o.id);const n=o.type==='brush'?Math.max(2,Math.min(512,o.points?.length??0)):o.type==='abcd'?4:o.type==='xabcd'?5:['horizontal','vertical','text'].includes(o.type)?1:['long','short'].includes(o.type)?(o.noStop===true?1:o.noTake===true?2:3):2;if(!Array.isArray(o.points)||o.points.length!==n||o.points.some(p=>!Number.isFinite(p.time)||p.time<=0||p.time>8640000000000000||!Number.isFinite(p.price)||p.price<=0||p.price>1e12))throw Error('Некоректні координати');if(['long','short'].includes(o.type)&&((o.noTake!==undefined&&typeof o.noTake!=='boolean')||(o.noStop!==undefined&&typeof o.noStop!=='boolean')||!chart.validTrade(o)))throw Error('Некоректна угода');const item={id:o.id,type:o.type,points:o.points.map(p=>({time:p.time,price:p.price})),color:/^#[a-fA-F0-9]{6}$/.test(o.color)?o.color:'#64a5ff'};if(['long','short'].includes(o.type)){item.noTake=o.noTake===true;item.noStop=o.noStop===true}if(o.type==='text'){item.text=o.text;item.fontSize=o.fontSize??16;validateText(item)}if(o.type==='fib3'){item.levels=[0.5];item.extend=false;item.reverse=false;item.bgOpacity=0}else if(o.type.startsWith('fib')){item.levels=parseLevels((o.levels||[]).join(','));item.extend=false;item.reverse=!!o.reverse;if(o.bgColor!=null||o.bgOpacity!=null||o.bgBands!=null)Object.assign(item,fibBackground({...o,levels:item.levels}))}if(shared){
     if(!Object.hasOwn(INTERVALS,o.originBar))throw Error('Некоректний таймфрейм об’єкта');
     item.originBar=o.originBar;
   }return item})}
