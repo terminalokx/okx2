@@ -413,6 +413,14 @@ header .header-right{flex:none;margin-left:auto;gap:6px}
   .chart-area .chart-info{left:6px;right:85px;font-size:10px;gap:1px 8px}
   .chart-area #ohlc{font-size:10px}
 }
+
+#replay-controls{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:7px 10px;background:var(--panel);border-bottom:1px solid var(--line);font-size:12px}
+#replay-controls[hidden],#replay-picker[hidden],#replay-playing[hidden]{display:none!important}
+#replay-picker,#replay-playing{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+#replay-controls button,#replay-controls select,#replay-controls input{font-size:11px;padding:5px 7px;width:auto;margin:0}
+#replay-status{color:var(--muted);font-variant-numeric:tabular-nums}
+#replay-toggle.active{color:var(--accent);background:var(--over)}
+#replay-label{font-weight:600;color:var(--accent)}
 </style></head><body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
   <symbol id="icon-cursor" viewBox="0 0 24 24"><path d="M12 1v8m0 6v8M1 12h8m6 0h8"/></symbol>
@@ -474,7 +482,7 @@ header .header-right{flex:none;margin-left:auto;gap:6px}
   <symbol id="icon-grip" viewBox="0 0 24 24"><path d="M9 5v.5m0 6v.5m0 6v.5M15 5v.5m0 6v.5m0 6v.5"/></symbol>
 </svg>
 
-<header><div class="brand"><span class="brand-icon">◈</span><div>MRAZ <span class="subbrand">TERMINAL</span></div><span class="badge">v3.3</span></div><div class="chart-toolbar"><div class="instrument"><strong id="instrument">BTCUSDT.P</strong><span>OKX · Безстроковий контракт</span></div><div class="timeframes"><button data-bar="1m">1хв</button><button data-bar="5m">5хв</button><button data-bar="15m">15хв</button><button data-bar="30m">30хв</button><button data-bar="1H" class="active">1г</button><button data-bar="4H">4г</button><button data-bar="1Dutc">1д</button></div><div class="chart-actions"><button id="undo" class="icon-btn" aria-label="Скасувати · Ctrl+Z" data-tip="Скасувати · Ctrl+Z" ><svg class="ico" aria-hidden="true"><use href="#icon-undo"/></svg></button><button id="redo" class="icon-btn" aria-label="Повторити · Ctrl+Y" data-tip="Повторити · Ctrl+Y" ><svg class="ico" aria-hidden="true"><use href="#icon-redo"/></svg></button><button id="refresh" class="icon-btn" aria-label="Оновити свічки" data-tip="Оновити свічки" ><svg class="ico" aria-hidden="true"><use href="#icon-refresh"/></svg></button><button id="fit" class="icon-btn" aria-label="До останньої свічки" data-tip="До останньої свічки" ><svg class="ico" aria-hidden="true"><use href="#icon-fit"/></svg></button></div></div><div class="header-right"><span class="dot"></span> <span id="save-status" role="status">У браузері</span> <button id="export-analysis" class="primary" title="ZIP з малюнками, угодами монети й свічками відповідних інтервалів">Дані графіка ↓</button><button id="export">Експорт ↓</button><button id="import" title="Копія браузера, проєкт JSON або свічки CSV">Імпорт ↑</button><input id="import-file" type="file" accept=".json,application/json,.csv,text/csv" hidden></div></header>
+<header><div class="brand"><span class="brand-icon">◈</span><div>MRAZ <span class="subbrand">TERMINAL</span></div><span class="badge">v3.3</span></div><div class="chart-toolbar"><div class="instrument"><strong id="instrument">BTCUSDT.P</strong><span>OKX · Безстроковий контракт</span></div><div class="timeframes"><button data-bar="1m">1хв</button><button data-bar="5m">5хв</button><button data-bar="15m">15хв</button><button data-bar="30m">30хв</button><button data-bar="1H" class="active">1г</button><button data-bar="4H">4г</button><button data-bar="1Dutc">1д</button></div><div class="chart-actions"><button id="undo" class="icon-btn" aria-label="Скасувати · Ctrl+Z" data-tip="Скасувати · Ctrl+Z" ><svg class="ico" aria-hidden="true"><use href="#icon-undo"/></svg></button><button id="redo" class="icon-btn" aria-label="Повторити · Ctrl+Y" data-tip="Повторити · Ctrl+Y" ><svg class="ico" aria-hidden="true"><use href="#icon-redo"/></svg></button><button id="refresh" class="icon-btn" aria-label="Оновити свічки" data-tip="Оновити свічки" ><svg class="ico" aria-hidden="true"><use href="#icon-refresh"/></svg></button><button id="replay-toggle" type="button" title="Історичне відтворення ринку" aria-pressed="false">▶ Симулятор</button><button id="fit" class="icon-btn" aria-label="До останньої свічки" data-tip="До останньої свічки" ><svg class="ico" aria-hidden="true"><use href="#icon-fit"/></svg></button></div></div><div class="header-right"><span class="dot"></span> <span id="save-status" role="status">У браузері</span> <button id="export-analysis" class="primary" title="ZIP з малюнками, угодами монети й свічками відповідних інтервалів">Дані графіка ↓</button><button id="export">Експорт ↓</button><button id="import" title="Копія браузера, проєкт JSON або свічки CSV">Імпорт ↑</button><input id="import-file" type="file" accept=".json,application/json,.csv,text/csv" hidden></div></header>
 <div id="storage-warning" role="alert" hidden></div><div id="transfer-status" role="status" hidden></div>
 <dialog id="export-options" aria-label="Експорт даних">
 <div class="panel-title"><h2>Експорт даних</h2><button id="close-export" class="icon-btn" aria-label="Закрити">✕</button></div>
@@ -502,8 +510,8 @@ header .header-right{flex:none;margin-left:auto;gap:6px}
 <div class="tool-group" data-group="remove"><button id="pick-remove" class="icon-btn" aria-label="Видалення" data-tip="Видалення" ><svg class="ico" aria-hidden="true"><use href="#icon-trash"/></svg></button><button id="more-remove" class="icon-btn" aria-label="Видалення" data-tip="Видалення" aria-expanded="false" aria-controls="menu-remove"><svg class="ico" aria-hidden="true"><use href="#icon-right"/></svg></button></div>
 </div><div class="rail-foot"><button id="favorites" class="icon-btn" aria-label="Обрані інструменти" data-tip="Обрані інструменти" ><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button><button id="collapse-tools" class="icon-btn" aria-label="Сховати інструменти" data-tip="Сховати інструменти" ><svg class="ico" aria-hidden="true"><use href="#icon-left"/></svg></button></div></aside>
 <main>
-<div class="chart-area"><div class="chart-info"><span id="ohlc">Завантаження свічок…</span><span id="source">Кеш</span></div><button id="show-tools" class="icon-btn" aria-label="Показати інструменти" data-tip="Показати інструменти" hidden><svg class="ico" aria-hidden="true"><use href="#icon-right"/></svg></button><button id="show-right" class="icon-btn" aria-label="Показати праву панель" data-tip="Показати праву панель" aria-controls="right-rail" aria-expanded="false" hidden><svg class="ico" aria-hidden="true"><use href="#icon-left"/></svg></button><div id="quick-tools" hidden></div><canvas id="chart" tabindex="0" aria-label="Свічковий графік. Виберіть інструмент, потім поставте точки мишею."></canvas><div id="chart-text-editor" class="chart-text-editor" hidden><textarea id="chart-text-input" rows="2" maxlength="2000" aria-label="Редагувати текст на графіку" spellcheck="false"></textarea><div class="inline-text-actions"><span>Ctrl+Enter · Esc</span><button id="chart-text-save" type="button" title="Зберегти текст · Ctrl+Enter" aria-label="Зберегти текст">✓</button><button id="chart-text-cancel" type="button" title="Скасувати редагування · Esc" aria-label="Скасувати редагування">✕</button></div></div><div id="empty-chart" hidden><div id="empty-message">Завантаження…</div><button id="load-first">Завантажити з OKX</button> <button class="primary" id="empty-import">Імпорт даних</button></div><span id="tool-hint"></span></div><div class="chart-bottom"><span><span id="coverage">—</span> <span id="history-status" role="status"></span></span><span>UTC <span class="sep">|</span> <button id="sync">Синхронізувати всю історію</button></span></div>
-<section class="tester"><div class="section-head"><div><h2>Результати ручної стратегії <span id="trade-count">0 угод</span></h2><div class="strategy-filter"><strong id="result-symbol"></strong>
+<div id="replay-controls" hidden aria-label="Симулятор ринку"><span id="replay-label">Симулятор ринку</span><div id="replay-picker" hidden><span>Клацніть стартову свічку або виберіть дату (UTC):</span><input id="replay-date" type="datetime-local" aria-label="Стартова дата UTC"><button id="replay-start" type="button" class="primary">Почати</button><button id="replay-cancel" type="button">Скасувати</button></div><div id="replay-playing" hidden><button id="replay-play" type="button" class="primary">▶ Пуск</button><button id="replay-step" type="button" title="Відкрити одну наступну свічку">Крок +1</button><button id="replay-ten" type="button" title="Відкрити десять наступних свічок">+10</button><label for="replay-speed">Швидкість</label><select id="replay-speed" aria-label="Свічок за секунду"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option></select><button id="replay-exit" type="button">Вийти</button></div><span id="replay-status" role="status"></span></div><div class="chart-area"><div class="chart-info"><span id="ohlc">Завантаження свічок…</span><span id="source">Кеш</span></div><button id="show-tools" class="icon-btn" aria-label="Показати інструменти" data-tip="Показати інструменти" hidden><svg class="ico" aria-hidden="true"><use href="#icon-right"/></svg></button><button id="show-right" class="icon-btn" aria-label="Показати праву панель" data-tip="Показати праву панель" aria-controls="right-rail" aria-expanded="false" hidden><svg class="ico" aria-hidden="true"><use href="#icon-left"/></svg></button><div id="quick-tools" hidden></div><canvas id="chart" tabindex="0" aria-label="Свічковий графік. Виберіть інструмент, потім поставте точки мишею."></canvas><div id="chart-text-editor" class="chart-text-editor" hidden><textarea id="chart-text-input" rows="2" maxlength="2000" aria-label="Редагувати текст на графіку" spellcheck="false"></textarea><div class="inline-text-actions"><span>Ctrl+Enter · Esc</span><button id="chart-text-save" type="button" title="Зберегти текст · Ctrl+Enter" aria-label="Зберегти текст">✓</button><button id="chart-text-cancel" type="button" title="Скасувати редагування · Esc" aria-label="Скасувати редагування">✕</button></div></div><div id="empty-chart" hidden><div id="empty-message">Завантаження…</div><button id="load-first">Завантажити з OKX</button> <button class="primary" id="empty-import">Імпорт даних</button></div><span id="tool-hint"></span></div><div class="chart-bottom"><span><span id="coverage">—</span> <span id="history-status" role="status"></span></span><span>UTC <span class="sep">|</span> <button id="sync">Синхронізувати всю історію</button></span></div>
+<section class="tester"><div class="section-head"><div><h2><span id="result-title" style="font-size:inherit;color:inherit;font-weight:inherit;margin:0">Результати ручної стратегії</span> <span id="trade-count">0 угод</span></h2><div class="strategy-filter"><strong id="result-symbol"></strong>
 <select id="result-scope" aria-label="Таймфрейми для розрахунку"><option value="coin">Усі таймфрейми</option><option value="chart" id="current-scope">Поточний графік</option></select></div></div><div><button id="csv" disabled>CSV ↓</button><button id="recalc" class="primary">Перерахувати</button></div></div><div id="stats" class="stats"></div><div class="curve-grid"><div class="curve-box"><div class="graph-title"><strong id="standard-title">Позиція 100 USDT</strong><span>Дохід, USD</span></div><canvas id="curve"></canvas><div class="axis-caption">Кількість закритих угод</div></div><div class="curve-box"><div class="graph-title"><strong>Позиція завжди 100 USDT</strong><span>Дохід, USD</span></div><canvas id="curve100"></canvas><div class="axis-caption">Кількість закритих угод</div></div></div><div class="table-wrap"><table><thead><tr><th>№ / Напрям</th><th>Інтервал</th><th>Вхід UTC</th><th>Ціна входу</th><th>Stop Loss</th><th>Take Profit</th><th>Вихід UTC</th><th>Стан</th><th>P&L, USD</th><th>При 100 USDT</th></tr></thead><tbody id="trades"></tbody></table></div><p class="model-note">Малюнки й угоди монети видно на всіх таймфреймах. Для кожної угоди враховуються свічки й зустрічні входи з її початкового інтервалу. Вхід — лімітна заявка з початку вибраної свічки. OHLC не показує порядок цін усередині свічки: за замовчуванням стоп має пріоритет. Funding і округлення до лоту не враховано. Long2 / Short2 — без SL і TP, закриття за наступним фактичним зустрічним входом. Угоди одного напряму можуть перекриватися. Ліміт капіталу не застосовується. Просадка — за закритими угодами.</p></section></main>
 <aside class="right-panel" aria-label="Бічна панель" hidden>
 <div id="splitter" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Ширина панелі"></div>
@@ -1475,6 +1483,14 @@ function checkedSettings(raw){
     const levels=parseLevels(fib.levels.join(','));
     safe[k]={levels,color:fib.color,...fibBackground({...fib,levels},10)};
   }
+  safe.drawingColors=checkedDrawingColors(raw.drawingColors);
+  return safe;
+}
+function checkedDrawingColors(raw){
+  const safe={};
+  for(const type of ['brush','rectangle','ellipse','arrow','xabcd','abcd','horizontal','ray','vertical','trend','fib3','text']){
+    const color=raw?.[type];if(typeof color==='string'&&/^#[0-9a-f]{6}$/i.test(color))safe[type]=color;
+  }
   return safe;
 }
 function checkedRanking(raw){
@@ -1621,6 +1637,7 @@ function parseCandleCSV(text){
   });
 }
 async function importFile(file){
+  if(state.replay)return;
   if(!finishInlineText(true,false)||state.importing)return;
   if(chart.drag||chart.pending.length){toast('Завершіть малювання або натисніть Esc.',true);return}
   const key=currentKey();
@@ -1696,7 +1713,7 @@ function setupTransfers(){
     if(exchange.network)await refresh();else updateCoverage(await exchange.status(currentKey()));
   };
   window.addEventListener('beforeunload',e=>{
-    if(state.unsaved||state.importing){e.preventDefault();e.returnValue=''}
+    if(state.unsaved||state.importing||state.replay&&chart.items.length){e.preventDefault();e.returnValue=''}
   });
 }
 
@@ -1958,7 +1975,7 @@ class ManualChart {
     }else if(['xabcd','abcd','brush'].includes(o.type))hit=p.some((v,i)=>i&&this.distance(pt,p[i-1],v)<7);
     else if(['trend','arrow'].includes(o.type)&&p[1])hit=this.distance(pt,p[0],p[1])<7;else if(o.type.startsWith('fib')&&p[1]){const x1=Math.min(p[0].x,p[1].x),x2=Math.max(p[0].x,p[1].x);hit=pt.x>=x1-5&&pt.x<=x2+5&&(o.type==='fib3'?[0.5]:(o.levels||[])).some(v=>Math.abs(pt.y-(p[0].y+(p[1].y-p[0].y)*(o.reverse?1-v:v)))<6)}else if((o.type==='long'||o.type==='short')&&p[0]){hit=pt.x>=p[0].x-5&&pt.x<=this.tradeRight(o,p)+5&&(o.noStop?Math.abs(pt.y-p[0].y)<7:pt.y>=Math.min(...p.map(v=>v.y))-6&&pt.y<=Math.max(...p.map(v=>v.y))+6)}if(hit)return {id:o.id,handle:null}}
     return null}
-  down(e){if(!this.bars.length||e.button!==0)return;this.magnetTemporary=!!(e.ctrlKey||e.metaKey);this.canvas.focus();const pos=this.pos(e);if(pos.x>this.right){this.drag={mode:'scale',y:pos.y,scale:this.scaleY};this.canvas.setPointerCapture(e.pointerId);return}if(pos.y>this.bottom)return;
+  down(e){if(!this.bars.length||e.button!==0)return;if(this.hooks.onReplayPick?.(e))return;this.magnetTemporary=!!(e.ctrlKey||e.metaKey);this.canvas.focus();const pos=this.pos(e);if(pos.x>this.right){this.drag={mode:'scale',y:pos.y,scale:this.scaleY};this.canvas.setPointerCapture(e.pointerId);return}if(pos.y>this.bottom)return;
     this.ruler=null;
     if(this.tool==='measure'||this.tool==='zoom'||(e.shiftKey&&this.tool==='cursor')){
       const a=this.point(pos.x,pos.y);
@@ -2306,6 +2323,7 @@ function setupPanels(){
     return '<span class="coin" style="background:'+(colors[k]||'#536789')+'">'+esc(glyph[k]||k.slice(0,1))+'</span>';
   }
   function quote(symbol){
+    if(state.replay){const b=chart.bars.at(-1);return symbol===state.symbol&&b?{symbol,last:b.close,ts:b.timestamp,delta:null,pct:null}:{symbol,delta:null,pct:null}}
     const q=quotes[symbol],v=state.rank?.items?.find(o=>o.symbol===symbol)?.avg_volume;
     const delta=q?.opening>0?q.last-q.opening:null;
     return {...q,symbol,delta,pct:delta===null?null:100*delta/q.opening,vol:v};
@@ -2317,7 +2335,7 @@ function setupPanels(){
     const color=q.delta==null?'':q.delta>=0?'positive':'negative';
     const at=q.ts??bar?.timestamp;
     const date=at?stamp(at)+' UTC':'';
-    const source=!q.ts?'Свічка '+state.bar:q.cached?'Кеш · 1 год':'OKX';
+    const source=state.replay?'Симулятор':!q.ts?'Свічка '+state.bar:q.cached?'Кеш · 1 год':'OKX';
     let html='<div class="asset-title">'+coin(state.symbol)+'<strong>'+esc(ticker(state.symbol))+'</strong><button id="note-link" class="icon-btn" data-tip="Нотатки" aria-label="Нотатки">'+icon('notes')+'</button></div>'+
       '<div class="asset-name">'+esc(short(state.symbol))+' / TetherUS · Безстроковий · OKX</div>';
     if(priceNow!=null){
@@ -2334,6 +2352,7 @@ function setupPanels(){
   }
   const rankLimit=()=>pref.list==='top100'?RANK_LIMIT:10;
   function listRows(){
+    if(state.replay)return [quote(state.symbol)];
     // First select the volume leaders. Sorting a column must not change membership.
     const top=state.rank?.items?.slice(0,rankLimit()).map(x=>x.symbol)||[];
     const symbols=pref.list==='custom'?custom:pref.list==='cache'?state.cached:top;
@@ -2357,7 +2376,7 @@ function setupPanels(){
     const r=state.rank,rows=listRows(),isTop=['top','top100'].includes(pref.list),hasRank=!!r?.items?.length;
     const cols=['symbol',...Object.keys(columnTitles).filter(k=>pref.columns.includes(k))];
     const signature=JSON.stringify([rows,cols,pref.list,state.symbol,sortKey,sortDir]);
-    $('list-title').textContent=isTop?'Топ-'+rankLimit()+' · USDT.P':pref.list==='custom'?'Мій список':'З кешу';
+    $('list-title').textContent=state.replay?'Симулятор':isTop?'Топ-'+rankLimit()+' · USDT.P':pref.list==='custom'?'Мій список':'З кешу';
     all('[data-list]').forEach(b=>active(b,b.dataset.list===pref.list));
     all('#column-menu input').forEach(input=>input.checked=pref.columns.includes(input.value));
     if(signature!==lastSnapshot){
@@ -2366,7 +2385,7 @@ function setupPanels(){
       $('pane-watch').style.setProperty('--cols',grid);
       $('watch-head').innerHTML=cols.map(k=>'<button data-sort="'+k+'" title="'+(k==='vol'?'Середньодобовий обсяг, USDT':k==='delta'||k==='pct'?'Зміна за 24 години':columnTitles[k])+'">'+columnTitles[k]+(k===sortKey?(sortDir>0?' ↑':' ↓'):'')+'</button>').join('');
       $('watchlist').innerHTML=rows.map(q=>{
-        const tip=ticker(q.symbol)+(q.ts?' · '+(q.cached?'Кеш':'OKX')+' · '+stamp(q.ts)+' UTC':' · Немає котирування')+(q.vol!=null?' · Середній обсяг '+compact(q.vol)+' USDT / день':'');
+        const tip=ticker(q.symbol)+(state.replay?' · Симулятор':q.ts?' · '+(q.cached?'Кеш':'OKX')+' · '+stamp(q.ts)+' UTC':' · Немає котирування')+(q.vol!=null?' · Середній обсяг '+compact(q.vol)+' USDT / день':'');
         return '<div class="symbol-row"><button data-symbol="'+esc(q.symbol)+'" title="'+esc(tip)+'" class="watch-row '+(q.symbol===state.symbol?'active':'')+'">'+
           cols.map(k=>'<span class="cell '+k+(k==='symbol'&&q.cached?' cached':'')+' '+(q[k]!=null&&['delta','pct'].includes(k)?(q[k]>=0?'positive':'negative'):'')+'">'+display(q,k)+'</span>').join('')+'</button>'+
           (pref.list==='custom'?'<button class="delete-ticker icon-btn" data-remove="'+esc(q.symbol)+'" aria-label="Прибрати зі списку">'+icon('close')+'</button>':'')+'</div>';
@@ -2384,9 +2403,9 @@ function setupPanels(){
     }
     if(rows.some(q=>q.cached))status.push('• Ціна з кешу, 1 год');
     if(rows.some(q=>q.last==null))status.push('«—» немає даних');
-    $('rank-status').textContent=status.join(' · ')||'OKX · Зміна за 24 год';
+    $('rank-status').textContent=state.replay?'Симулятор · поточні котирування приховано':status.join(' · ')||'OKX · Зміна за 24 год';
     $('rank-status').title=r?.error||'Топ-'+rankLimit()+' за середнім денним обсягом у USDT за 30 повних днів';
-    $('rank-period').textContent=r?.period_start?stamp(r.period_start).slice(0,10)+' — '+stamp(r.period_end-1).slice(0,10)+' UTC':'Дати рейтингу недоступні';
+    $('rank-period').textContent=state.replay?'Історичне відтворення':r?.period_start?stamp(r.period_start).slice(0,10)+' — '+stamp(r.period_end-1).slice(0,10)+' UTC':'Дати рейтингу недоступні';
     details();
   }
   $('watch-head').onclick=e=>{
@@ -2443,6 +2462,7 @@ function setupPanels(){
     $('alert-list').innerHTML=alerts.map((a,i)=>'<div class="alert-row"><span>'+esc(ticker(a.symbol))+' '+(a.condition==='above'?'≥':'≤')+' '+price(a.price)+'<small>'+(a.fired?'Спрацювало · '+stamp(a.fired)+' UTC':'Активне')+'</small></span><button class="icon-btn" aria-label="Видалити сповіщення" data-alert="'+i+'">'+icon('trash')+'</button></div>').join('')||'<p class="empty">Сповіщень немає</p>';
   }
   function checkAlerts(){
+    if(state.replay)return;
     const fired=[];
     for(const a of alerts){
       const q=quotes[a.symbol];
@@ -2500,7 +2520,7 @@ function setupPanels(){
       if(chart.isHidden(obj)&&chart.selected===id){chart.selected=null;properties(null)}
     }else if(action==='delete'){chart.selected=id;removeSelected()}
     else if(action==='edit'){chart.selected=id;properties(id);open('properties')}
-    else{reveal(obj);chart.focus(id);if(small.matches)open(null,false)}
+    else{reveal(obj);chart.focus(id);if(small.matches)open(null,false);chart.canvas.focus({preventScroll:true})}
     sync();chart.draw();
   };
   for(const b of [$('tree-tab'),$('data-tab')])b.onclick=()=>{
@@ -2568,7 +2588,7 @@ function setupPanels(){
     if(read(key,null)===$('note-content').value)$('note-status').textContent='Збережено в цьому браузері';
   };
   $('key-list').innerHTML=buttons.filter(b=>b.querySelector('kbd').textContent).map(b=>statsLine(b.dataset.name,b.querySelector('kbd').textContent)).join('')+
-    statsLine('Магніт','M')+statsLine('Видалити','Delete')+statsLine('Скасувати','Ctrl+Z')+statsLine('Повторити','Ctrl+Y');
+    statsLine('Магніт','M')+statsLine('Копіювати малюнок','Ctrl+C')+statsLine('Вставити малюнок','Ctrl+V')+statsLine('Видалити','Delete')+statsLine('Скасувати','Ctrl+Z')+statsLine('Повторити','Ctrl+Y');
   refreshGroups();toggles();visibility();quick();appearance();market();alertList();
   open(small.matches?null:pref.panel,false);
   pollQuotes();setInterval(pollQuotes,60000);
@@ -2593,8 +2613,8 @@ const price=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:n<1?8:5})
 const stamp=t=>t?new Date(t).toISOString().slice(0,16).replace('T',' '):'—';
 let panels;
 const names={brush:'Пензель',rectangle:'Прямокутник',ellipse:'Еліпс',arrow:'Стрілка',xabcd:'Патерн XABCD',abcd:'Патерн ABCD',horizontal:'Горизонтальна лінія',ray:'Горизонтальний промінь',vertical:'Вертикальна лінія',trend:'Трендова лінія',fib1:'Fibonacci A',fib2:'Fibonacci B',fib3:'Fibonacci 0.5',long:'LONG',short:'SHORT',text:'Текст'};
-const state={origins:new Set(),ready:false,symbol:'BTC-USDT-SWAP',bar:'1H',generation:0,revision:0,result:null,resultScope:'coin',undo:[],redo:[],saveQueue:Promise.resolve(),rank:null,cached:[],syncing:false,calcTimer:null,olderRequest:null,olderStoppedAt:null,olderRetryAt:0,inlineText:null,textClipboard:null,textPasteCount:0,textPasteAnchor:null};
-let settings={size:100,initial:1000,fee:5,slip:0,policy:'stop',noTake:false,magnet:'off',fib1:{levels:[0,.236,.382,.5,.618,.786,1],color:'#64a5ff',bgColor:'#64a5ff',bgOpacity:10},fib2:{levels:[0,.382,.618,1,1.272,1.618,2.618],color:'#bc91ff',bgColor:'#bc91ff',bgOpacity:10}};
+const state={origins:new Set(),ready:false,symbol:'BTC-USDT-SWAP',bar:'1H',generation:0,revision:0,result:null,resultScope:'coin',undo:[],redo:[],saveQueue:Promise.resolve(),rank:null,cached:[],syncing:false,calcTimer:null,olderRequest:null,olderStoppedAt:null,olderRetryAt:0,inlineText:null,drawingClipboard:null,drawingPasteCount:0,drawingPasteAnchor:null};
+let settings={size:100,initial:1000,fee:5,slip:0,policy:'stop',noTake:false,magnet:'off',drawingColors:{},fib1:{levels:[0,.236,.382,.5,.618,.786,1],color:'#64a5ff',bgColor:'#64a5ff',bgOpacity:10},fib2:{levels:[0,.382,.618,1,1.272,1.618,2.618],color:'#bc91ff',bgColor:'#bc91ff',bgOpacity:10}};
 try{const saved=readLocal('okx-manual-settings-v1');if(saved)settings=checkedSettings(saved)}catch{}
 function toast(msg,error=false){$('toast').textContent=msg;$('toast').className=error?'error':'';$('toast').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.display='none',error?9500:4500)}
 const currentKey=()=>marketKey(state.symbol,state.bar);
@@ -2676,6 +2696,7 @@ function readBackground(prefix){
   return fibBackground({levels,bgColor:$(prefix+'-bg').value,bgOpacity:Number($(prefix+'-opacity').value),bgBands});
 }
 function save(){
+  if(state.replay)return Promise.resolve();
   const symbol=state.symbol,items=cleanItems();
   for(const o of items)state.origins.add(o.originBar);
   const origins=[...state.origins];
@@ -2690,11 +2711,44 @@ function save(){
 }
 function changed(before){
   for(const o of chart.items)o.originBar??=state.bar;
+  // New simulated orders cannot execute on an already revealed candle. Existing
+  // orders remain editable as in the manual strategy tester.
+  if(state.replay){const existing=new Set(before.map(o=>o.id));const next=chart.bars.at(-1).timestamp+INTERVALS[state.bar];for(const o of chart.items)if(['long','short'].includes(o.type)&&!existing.has(o.id)&&o.points[0].time<next){const dt=next-o.points[0].time;for(const p of o.points)p.time+=dt}}
   state.undo.push(cleanItems(before));if(state.undo.length>70)state.undo.shift();state.redo=[];state.revision++;save();scheduleCalc();panels?.sync()}
-const chart=new ManualChart($('chart'),{bar:()=>state.bar,defaults:tool=>['sticker','note','text'].includes(tool)?
-    {color:chart.light?'#282c38':'#d3e0f4',text:tool==='sticker'?panels.sticker:tool==='note'?'Нотатка':'Текст',fontSize:tool==='sticker'?26:16}:
-    tool==='fib3'?{levels:[0.5],color:'#64a5ff',extend:false,reverse:false,bgOpacity:0}:tool.startsWith('fib')?{...structuredClone(settings[tool]),extend:false,reverse:false}:{color:'#4686f7',...(['long','short','long2','short2','long-no-take','short-no-take'].includes(tool)?{noTake:tool.endsWith('-no-take')||tool.endsWith('2'),noStop:tool.endsWith('2')}:{})},onChange:changed,onSelect:id=>{properties(id);panels?.selection(id)},
-  onPending:()=>panels?.sync(),onErase:()=>removeSelected(),onVisibility:()=>panels?.visibility(),onZoom:on=>{$('zoom-out').hidden=!on},onTool:tool=>toolButtons(tool),onHint:s=>$('tool-hint').textContent=s,onError:s=>toast(s,true),onDraw:positionInlineText,onEdit:id=>{properties(id);if(chart.items.find(o=>o.id===id)?.type==='text'){beginInlineText(id);return}panels?.open('properties');const input=$('properties').querySelector('textarea,input');input?.focus();if(selected()?.type==='text')input?.select()},onHover:b=>ohlc(b),onNeedOlder:loadOlder});
+function drawingDefaults(tool){
+  const type=['sticker','note'].includes(tool)?'text':tool;
+  const color=settings.drawingColors?.[type];
+  if(type==='text')return {color:color??(chart.light?'#282c38':'#d3e0f4'),text:tool==='sticker'?panels.sticker:tool==='note'?'Нотатка':'Текст',fontSize:tool==='sticker'?26:16};
+  if(tool==='fib3')return {levels:[0.5],color:color??'#64a5ff',extend:false,reverse:false,bgOpacity:0};
+  if(tool==='fib1'||tool==='fib2')return {...structuredClone(settings[tool]),extend:false,reverse:false};
+  return {color:color??'#4686f7',...(['long','short','long2','short2','long-no-take','short-no-take'].includes(tool)?{noTake:tool.endsWith('-no-take')||tool.endsWith('2'),noStop:tool.endsWith('2')}:{})};
+}
+function rememberDrawingColors(original,candidate){
+  const type=candidate.type;
+  let updated=false;
+  if(type==='fib1'||type==='fib2'){
+    const defaults=settings[type];
+    if(candidate.color!==original.color){defaults.color=candidate.color;$(type+'-color').value=candidate.color;updated=true}
+    const old=fibBackground(original),next=fibBackground(candidate);
+    if(next.bgColor!==old.bgColor){defaults.bgColor=next.bgColor;$(type+'-bg').value=next.bgColor;$(type+'-bg').oninput?.();updated=true}
+    // Keep independent default level sets; remember changed band colours for matching ranges.
+    const valid=new Set(fibRanges(defaults.levels).map(b=>b.key));
+    const draft=fibDrafts.get($(type+'-bands'));
+    for(const key of new Set([...Object.keys(old.bgBands),...Object.keys(next.bgBands)])){
+      if(!valid.has(key)||old.bgBands[key]===next.bgBands[key])continue;
+      defaults.bgBands??={};
+      if(next.bgBands[key]){defaults.bgBands[key]=next.bgBands[key];draft?.set(key,next.bgBands[key])}
+      else{delete defaults.bgBands[key];draft?.delete(key)}
+      updated=true;
+    }
+    if(updated)$(type+'-levels').oninput?.();
+  }else if(candidate.color!==original.color){
+    settings.drawingColors=checkedDrawingColors({...settings.drawingColors,[type]:candidate.color});updated=true;
+  }
+  if(updated)persistSettings();
+}
+const chart=new ManualChart($('chart'),{bar:()=>state.bar,defaults:drawingDefaults,onChange:changed,onSelect:id=>{properties(id);panels?.selection(id)},
+  onPending:()=>panels?.sync(),onErase:()=>removeSelected(),onVisibility:()=>panels?.visibility(),onZoom:on=>{$('zoom-out').hidden=!on},onTool:tool=>toolButtons(tool),onHint:s=>$('tool-hint').textContent=s,onError:s=>toast(s,true),onDraw:positionInlineText,onEdit:id=>{properties(id);if(chart.items.find(o=>o.id===id)?.type==='text'){beginInlineText(id);return}panels?.open('properties');const input=$('properties').querySelector('textarea,input');input?.focus();if(selected()?.type==='text')input?.select()},onHover:b=>ohlc(b),onNeedOlder:loadOlder,onReplayPick:pickReplayCandle});
 function toolButtons(t){if(panels){panels.tool(t);return}for(const b of document.querySelectorAll('[data-tool]'))b.classList.toggle('active',b.dataset.tool===t)}
 function setMagnetMode(mode,persist=true){
   settings.magnet=['off','weak','strong'].includes(mode)?mode:'off';chart.setMagnet(settings.magnet);
@@ -2702,6 +2756,89 @@ function setMagnetMode(mode,persist=true){
   panels?.magnet();if(persist)persistSettings();
 }
 function cycleMagnet(){const modes=['off','weak','strong'];setMagnetMode(modes[(modes.indexOf(chart.magnet)+1)%modes.length])}
+// Historical market replay uses an isolated, in-memory workspace. No simulated
+// objects are written into the normal symbol's IndexedDB project.
+function replayUI(){
+  const r=state.replay,picking=!!state.replayPick,active=!!r;
+  $('replay-controls').hidden=!active&&!picking;$('replay-picker').hidden=!picking;$('replay-playing').hidden=!active;
+  $('result-title').textContent=active?'Результати симулятора':'Результати ручної стратегії';$('replay-toggle').classList.toggle('active',active||picking);$('replay-toggle').setAttribute('aria-pressed',String(active||picking));
+  if(!r){$('replay-status').textContent=picking?'Доступна завантажена історія; сесія тимчасова.':'';return}
+  const done=r.index>=r.bars.length-1;
+  $('replay-play').textContent=r.timer?'Ⅱ Пауза':'▶ Пуск';
+  for(const id of ['replay-play','replay-step','replay-ten'])$(id).disabled=done;
+  $('replay-status').textContent=stamp(r.bars[r.index].timestamp)+' UTC · '+(r.index-r.first)+' / '+(r.bars.length-1-r.first)+' кроків'+(done?' · Кінець історії':'');
+}
+function stopReplayPlayback(){const r=state.replay;if(r?.timer){clearInterval(r.timer);r.timer=null}replayUI()}
+function closeReplayPicker(){state.replayPick=false;replayUI();chart.hint()}
+function openReplayPicker(){
+  if(state.replay){exitReplay();return}
+  if(state.replayPick){closeReplayPicker();return}
+  if(!state.ready||state.importing||!chart.bars.length){toast('Спочатку завантажте історію свічок.',true);return}
+  if(!finishInlineText(true,false)||chart.drag||chart.pending.length){toast('Спочатку завершіть малювання.',true);return}
+  const bars=chart.bars.filter(b=>b.confirm===1);if(bars.length<2){toast('Для симуляції потрібні щонайменше дві завершені свічки.',true);return}
+  state.replayPick=true;panels.choose('cursor');$('replay-date').min=stamp(bars[0].timestamp).replace(' ','T');$('replay-date').max=stamp(bars.at(-2).timestamp).replace(' ','T');$('replay-date').value=stamp(bars[Math.max(0,bars.length-101)].timestamp).replace(' ','T');replayUI();
+}
+function pickReplayCandle(e){
+  if(!state.replayPick)return false;
+  const pos=chart.pos(e);if(pos.x<chart.left||pos.x>chart.right||pos.y>chart.bottom)return true;
+  const index=Math.round(chart.start+(pos.x-chart.left)/chart.step-.5),bar=chart.bars[index];
+  if(!bar||bar.confirm!==1){toast('Виберіть завершену свічку в історії.',true);return true}
+  e.preventDefault?.();beginReplay(bar.timestamp);return true;
+}
+function replayControlsLocked(on){
+  for(const id of ['refresh','sync','import','export','export-analysis','result-scope','use-network']){
+    if(on){state.replay.disabled[id]=$(id).disabled;$(id).disabled=true}
+  }
+  for(const b of document.querySelectorAll('[data-bar]'))b.disabled=on;
+}
+function beginReplay(time){
+  if(!state.replayPick||!state.ready||state.importing)return;
+  if(!Number.isFinite(time)){toast('Вкажіть коректну дату UTC.',true);return}
+  const bars=chart.bars.filter(b=>b.confirm===1).map(b=>({...b}));
+  // Start at the last closed candle at or before the requested time.
+  let index=bars.findIndex(b=>b.timestamp>time);index=index===-1?bars.length-1:index-1;
+  if(index<0||index>=bars.length-1){toast('Виберіть стартову свічку перед останньою завершеною свічкою.',true);return}
+  if(!finishInlineText(true,false)||chart.drag||chart.pending.length)return;
+  const r={bars,index,first:index,timer:null,disabled:{},normal:{bars:chart.bars,items:cleanItems(),undo:state.undo,redo:state.redo,origins:state.origins,scope:state.resultScope,selected:chart.selected,hiddenIds:new Set(chart.hiddenIds),hideMode:chart.hideMode,locked:chart.locked,count:chart.count,end:chart.end,scaleY:chart.scaleY,zoomHistory:chart.zoomHistory,source:$('source').textContent,sourceTitle:$('source').title}};
+  // Invalidate outstanding loads/calculations before showing the historical view.
+  state.switchTicket={};state.generation++;state.revision++;clearTimeout(state.calcTimer);state.calcTimer=null;state.olderRequest=null;state.replayPick=false;state.replay=r;state.undo=[];state.redo=[];state.origins=new Set();state.result=null;state.resultScope='chart';$('result-scope').value='chart';
+  replayControlsLocked(true);chart.drag=null;chart.locked=false;chart.setItems([]);chart.setBars(bars.slice(0,index+1));chart.hover=null;panels.choose('cursor');properties(null);renderResult(null);replayUpdate();
+}
+function replayUpdate(){
+  const r=state.replay;if(!r)return;
+  updateCoverage();$('source').textContent='Симулятор · '+stamp(chart.bars.at(-1).timestamp)+' UTC';$('source').title='Лише відкриті історичні свічки';$('sync').disabled=true;$('load-first').disabled=true;replayUI();renderWatchlist();calculate();
+}
+function replayStep(amount=1){
+  const r=state.replay;if(!r||chart.drag||chart.pending.length||state.inlineText)return;
+  if(r.index>=r.bars.length-1){stopReplayPlayback();return}
+  const old=chart.bars.length,follow=chart.end>=old-.01;const end=chart.end;r.index=Math.min(r.bars.length-1,r.index+amount);
+  chart.bars=r.bars.slice(0,r.index+1);chart.fibLowCache=new WeakMap();chart.end=follow?end+chart.bars.length-old:end;chart.hover=null;chart.draw();state.revision++;
+  if(r.index>=r.bars.length-1)stopReplayPlayback();replayUpdate();
+}
+function toggleReplayPlayback(){
+  const r=state.replay;if(!r)return;
+  if(r.timer){stopReplayPlayback();return}
+  if(r.index>=r.bars.length-1)return;
+  r.timer=setInterval(()=>replayStep(),1000/Number($('replay-speed').value));replayUI();
+}
+function exitReplay(){
+  const r=state.replay;if(!r){closeReplayPicker();return}
+  stopReplayPlayback();
+  if(chart.items.length&&!confirm('Вийти із симулятора? Його малюнки й угоди не збережуться у звичайному графіку. За потреби спочатку експортуйте CSV результатів.'))return;
+  if(!finishInlineText(false,false))return;
+  const n=r.normal;state.generation++;state.revision++;clearTimeout(state.calcTimer);state.calcTimer=null;state.replay=null;state.undo=n.undo;state.redo=n.redo;state.origins=n.origins;state.result=null;state.resultScope=n.scope;$('result-scope').value=n.scope;
+  for(const [id,disabled] of Object.entries(r.disabled))$(id).disabled=disabled;
+  for(const b of document.querySelectorAll('[data-bar]'))b.disabled=false;
+  chart.drag=null;chart.setItems(n.items);chart.setBars(n.bars);chart.count=n.count;chart.end=n.end;chart.scaleY=n.scaleY;chart.hiddenIds=n.hiddenIds;chart.hideMode=n.hideMode;chart.locked=n.locked;chart.zoomHistory=n.zoomHistory;chart.selected=n.selected;chart.hover=null;chart.hooks.onZoom?.(!!chart.zoomHistory.length);panels.choose('cursor');panels.visibility();properties(chart.selected);renderResult(null);updateCoverage();$('source').textContent=n.source;$('source').title=n.sourceTitle;$('refresh').disabled=!exchange.network;replayUI();renderWatchlist();scheduleCalc();
+  if(exchange.network)refresh();
+}
+function setupReplay(){
+  $('replay-toggle').onclick=openReplayPicker;$('replay-cancel').onclick=closeReplayPicker;$('replay-exit').onclick=exitReplay;
+  $('replay-start').onclick=()=>beginReplay(Date.parse($('replay-date').value+'Z'));
+  $('replay-play').onclick=toggleReplayPlayback;$('replay-step').onclick=()=>{stopReplayPlayback();replayStep()};$('replay-ten').onclick=()=>{stopReplayPlayback();replayStep(10)};
+  $('replay-speed').onchange=()=>{if(state.replay?.timer){stopReplayPlayback();toggleReplayPlayback()}};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.replay)stopReplayPlayback()});
+}
 function ohlc(b){panels?.barData(b);if(!b){$('ohlc').textContent='Свічок ще немає';return}$('ohlc').textContent=`O ${price(b.open)}   H ${price(b.high)}   L ${price(b.low)}   C ${price(b.close)}   ${b.confirm?'':'· незавершена'}`}
 function updateCoverage(h){
   panels?.coverage();const b=chart.bars;
@@ -2715,6 +2852,7 @@ function updateCoverage(h){
   ohlc(b.at(-1));
 }
 async function loadCached(older=false){
+  if(state.replay)return;
   const gen=state.generation;
   const r=await exchange.load(currentKey(),{limit:800,before:older?chart.bars[0]?.timestamp:undefined});
   if(gen!==state.generation)return;
@@ -2764,6 +2902,7 @@ function applyLatest(bars){
   chart.draw();
 }
 async function refresh(tick=false){
+  if(state.replay)return;
   const gen=state.generation,key=currentKey(),epoch=exchange.epoch;
   const stale=()=>gen!==state.generation||epoch!==exchange.epoch;
   const btn=$('refresh');if(btn.disabled||!exchange.network||!state.ready)return;
@@ -2818,10 +2957,11 @@ async function refreshTradeSources(){
   }
 }
 function refreshVisibleChart(){
-  if(!exchange.network||document.hidden||chart.drag||state.importing||!state.ready)return;
+  if(state.replay||!exchange.network||document.hidden||chart.drag||state.importing||!state.ready)return;
   refresh(true);refreshTradeSources();
 }
 async function loadOlder(){
+  if(state.replay)return;
   const before=chart.bars[0]?.timestamp;
   if(!before||state.olderRequest||state.olderStoppedAt===before||Date.now()<state.olderRetryAt)return;
   const request={generation:state.generation};state.olderRequest=request;
@@ -2842,6 +2982,8 @@ async function loadOlder(){
   finally{if(state.olderRequest===request){state.olderRequest=null;$('history-status').textContent=state.olderStoppedAt===chart.bars[0]?.timestamp?'· Початок доступної історії':''}}
 }
 async function switchMarket(symbol,bar=state.bar){
+  if(state.replay){toast('Спочатку вийдіть із симулятора, щоб змінити монету або таймфрейм.');return}
+  if(state.replayPick)closeReplayPicker();
   const key=marketKey(symbol,bar);
   if(!finishInlineText(true,false))return;
   const ticket=state.switchTicket={};
@@ -2944,7 +3086,8 @@ function properties(id){
     if(trade&&!chart.validTrade(candidate))throw Error('Перевірте порядок входу, SL та TP');
     if(fib){Object.assign(candidate,readBackground('object'));candidate.levels=parseLevels($('object-levels').value);candidate.extend=false;candidate.reverse=$('object-reverse').value==='yes'}
     if(!trade&&$('object-color'))candidate.color=$('object-color').value;
-    delete candidate.result;chart.items=chart.items.map(x=>x.id===id?candidate:x);changed(before);chart.draw();properties(id);
+    if(!trade&&$('object-color'))rememberDrawingColors(o,candidate);
+    delete candidate.result;chart.items=chart.items.map(x=>x.id===id?candidate:x);changed(before);chart.draw();properties(id);chart.canvas.focus({preventScroll:true});
   }catch(e){toast(e.message,true)}};
 }
 function removeSelected(){if(!chart.selected)return;const before=chart.snapshot();chart.items=chart.items.filter(x=>x.id!==chart.selected);chart.selected=null;changed(before);properties(null);panels?.selection(null);chart.draw()}
@@ -2978,13 +3121,21 @@ async function focusTrade(id,bar){
   chart.hiddenIds.delete(id);panels?.visibility();
   chart.focus(id);
 }
+function replayResult(bars,orders,config,symbol,bar){
+  // Deliberately bypass IndexedDB and the normal multi-timeframe calculation:
+  // the unrevealed portion of the historical dataset must never affect trades.
+  const trades=orders.map(({originBar,...order})=>order);
+  const r=simulate(bars,trades,simulationParams(config,bar));
+  const rows=r.positions.map(p=>({...p,symbol,bar}));
+  return {...r,positions:rows,overlays:rows,byBar:{[bar]:r.as_of},symbol,scope:'chart',activeBar:bar};
+}
 async function calculate(){
   clearTimeout(state.calcTimer);state.calcTimer=null;
   const gen=state.generation,revision=state.revision,run=state.calcRun={};
   $('csv').disabled=true;
   const stale=()=>gen!==state.generation||revision!==state.revision||state.calcRun!==run;
   try{
-    const r=await coinStrategy(currentKey(),positions(),strategyParams(settings),state.resultScope);
+    const r=state.replay?replayResult(chart.bars,positions(),strategyParams(settings),state.symbol,state.bar):await coinStrategy(currentKey(),positions(),strategyParams(settings),state.resultScope);
     if(stale())return;
     state.result=r;
     const active=new Map(r.overlays.map(p=>[p.id,p]));
@@ -3009,6 +3160,7 @@ async function pollRank(force=false){
   catch(e){$('rank-status').textContent=e.message}
 }
 async function sync(){
+  if(state.replay)return;
   const key=currentKey(),gen=state.generation;
   try{
     if(state.syncing){exchange.stop(key);await pollHistory();return}
@@ -3018,7 +3170,7 @@ async function sync(){
   }catch(e){toast(e.message,true)}
 }
 async function pollHistory(){
-  if(!state.syncing)return;const gen=state.generation;
+  if(state.replay||!state.syncing)return;const gen=state.generation;
   try{
     const h=await exchange.status(currentKey());if(gen!==state.generation)return;
     updateCoverage(h);
@@ -3061,43 +3213,88 @@ function finishInlineText(commit=true,focus=true){
   if(text!==undefined&&item.text!==text){const before=chart.snapshot();item.text=text;changed(before);if(chart.selected===item.id&&$('object-text'))$('object-text').value=text}
   chart.draw();if(focus)chart.canvas.focus();return true;
 }
+const DRAWING_MIME='application/x-okx-chart-drawing+json';
 const CHART_TEXT_MIME='application/x-okx-chart-text+json';
-function graphClipboardContext(e){return !state.inlineText&&!isTextField(e.target)&&!isTextField(document.activeElement)&&(document.activeElement===chart.canvas||e.target===chart.canvas)}
-function copyChartText(e){
+const DRAWING_PREFIX='MRAZ_DRAWING_V1:';
+function graphClipboardContext(e){
+  if(state.inlineText||state.importing||$('export-options').open||isTextField(e.target)||isTextField(document.activeElement)||chart.drag||chart.pending.length)return false;
+  if(document.getSelection()?.toString())return false;
+  return document.activeElement===chart.canvas||e.target===chart.canvas;
+}
+function copyChartDrawing(e){
   if(!graphClipboardContext(e))return false;
-  const item=selected();if(item?.type!=='text')return false;
-  const copy=validateItems(cleanItems([item]))[0];state.textClipboard=structuredClone(copy);state.textPasteCount=0;state.textPasteAnchor=null;
-  if(e.clipboardData){try{e.clipboardData.setData(CHART_TEXT_MIME,JSON.stringify({format:'okx-chart-text',version:1,item:copy}))}catch{}try{e.clipboardData.setData('text/plain',copy.text)}catch{}}
-  e.preventDefault();toast('Напис скопійовано. Наведіть курсор на графік і натисніть Ctrl+V.');return true;
+  const item=selected();if(!item)return false;
+  try{
+    const copy=validateItems(cleanItems([item]))[0];
+    const packet=JSON.stringify({format:'okx-chart-drawing',version:1,item:copy});
+    state.drawingClipboard=structuredClone(copy);state.drawingPasteCount=0;state.drawingPasteAnchor=null;
+    // Plain-text packet is a fallback for browsers that drop custom MIME types.
+    if(e.clipboardData){
+      try{e.clipboardData.setData(DRAWING_MIME,packet)}catch{}
+      try{e.clipboardData.setData('text/plain',copy.type==='text'?copy.text:DRAWING_PREFIX+packet)}catch{}
+    }
+    e.preventDefault();toast('Скопійовано: '+names[copy.type]+'. Ctrl+V — вставити копію.');return true;
+  }catch(err){e.preventDefault();toast('Не вдалося скопіювати малюнок: '+err.message,true);return false}
 }
-function pastedTextItem(e){
-  let plain='',custom='';
-  if(e.clipboardData){try{custom=e.clipboardData.getData(CHART_TEXT_MIME);plain=e.clipboardData.getData('text/plain')}catch{return state.textClipboard?structuredClone(state.textClipboard):null}}
-  else return state.textClipboard?structuredClone(state.textClipboard):null;
-  if(custom){try{const p=JSON.parse(custom);if(p.format==='okx-chart-text'&&p.version===1&&p.item?.type==='text')return validateItems([p.item])[0]}catch{}}
+function readDrawingPacket(raw){
+  if(!raw)return null;
+  const p=JSON.parse(raw);
+  if(p.version!==1||!['okx-chart-drawing','okx-chart-text'].includes(p.format))return null;
+  if(p.format==='okx-chart-text'&&p.item?.type!=='text')return null;
+  return validateItems([p.item])[0];
+}
+function pastedDrawing(e){
+  let plain='',custom='',legacy='';
+  if(e.clipboardData){
+    try{custom=e.clipboardData.getData(DRAWING_MIME);legacy=e.clipboardData.getData(CHART_TEXT_MIME);plain=e.clipboardData.getData('text/plain')}
+    catch{return state.drawingClipboard?structuredClone(state.drawingClipboard):null}
+  }else return state.drawingClipboard?structuredClone(state.drawingClipboard):null;
+  for(const raw of [custom,legacy,plain.startsWith(DRAWING_PREFIX)?plain.slice(DRAWING_PREFIX.length):'']){
+    if(!raw)continue;
+    try{const item=readDrawingPacket(raw);if(item)return item}catch{}
+  }
+  if(plain.startsWith(DRAWING_PREFIX))throw Error('Некоректний формат скопійованого малюнка');
   if(!plain.trim())return null;
-  if(state.textClipboard?.text===plain)return structuredClone(state.textClipboard);
-  return {type:'text',text:plain.replace(/\r\n?/g,'\n'),fontSize:16,color:'#d3e0f4'};
+  if(state.drawingClipboard?.type==='text'&&state.drawingClipboard.text===plain)return structuredClone(state.drawingClipboard);
+  return {type:'text',text:plain.replace(/\r\n?/g,'\n'),fontSize:16,color:drawingDefaults('text').color};
 }
-function pasteChartText(e){
+function duplicateDrawing(template){
+  const inside=p=>p&&p.x>=chart.left&&p.x<=chart.right&&p.y>=chart.top&&p.y<=chart.plotBottom;
+  const anchor=template.points?.[0],original=anchor?chart.xy(anchor):null;
+  // Copy shapes beside the original when visible. Otherwise place at the cursor/centre.
+  const base=(template.type!=='text'&&inside(original)?original:inside(chart.hover)?chart.hover:inside(original)?original:{x:(chart.left+chart.right)/2,y:(chart.top+chart.plotBottom)/2});
+  const prev=state.drawingPasteAnchor;
+  if(!prev||prev.generation!==state.generation||prev.id!==template.id||Math.abs(prev.x-base.x)>2||Math.abs(prev.y-base.y)>2)state.drawingPasteCount=0;
+  state.drawingPasteAnchor={...base,id:template.id,generation:state.generation};
+  const count=++state.drawingPasteCount,offset=12*count;
+  const x=Math.max(chart.left,Math.min(chart.right,base.x+(base.x+offset>chart.right?-offset:offset)));
+  const y=Math.max(chart.top,Math.min(chart.plotBottom,base.y+(base.y+offset>chart.plotBottom?-offset:offset)));
+  const target=chart.point(x,y),item={...structuredClone(template),id:crypto.randomUUID()};
+  if(!anchor)item.points=[target];
+  else{
+    const minTime=Math.min(...template.points.map(p=>p.time)),maxTime=Math.max(...template.points.map(p=>p.time));
+    const minPrice=Math.min(...template.points.map(p=>p.price)),maxPrice=Math.max(...template.points.map(p=>p.price));
+    let dt=target.time-anchor.time,dp=target.price-anchor.price;
+    if(['long','short'].includes(item.type))dt=Math.floor(target.time/INTERVALS[state.bar])*INTERVALS[state.bar]-anchor.time;
+    // Uniform translation preserves relative anchor distances, including every brush point.
+    dt=Math.max(1-minTime,Math.min(8640000000000000-maxTime,dt));
+    dp=Math.max(Math.max(1e-12,minPrice*1e-12)-minPrice,Math.min(1e12-maxPrice,dp));
+    item.points=template.points.map(p=>({time:p.time+dt,price:p.price+dp}));
+  }
+  return validateItems([item])[0];
+}
+function pasteChartDrawing(e){
   if(!graphClipboardContext(e))return false;
   let template;
-  try{template=pastedTextItem(e);if(!template)return false;validateText(template)}catch(err){e.preventDefault();toast('Не вдалося вставити напис: '+err.message,true);return false}
+  try{template=pastedDrawing(e);if(!template)return false;if(template.type==='text')validateText(template)}catch(err){e.preventDefault();toast('Не вдалося вставити: '+err.message,true);return false}
   e.preventDefault();
   if(!chart.bars.length){toast('Спершу завантажте свічки графіка.',true);return false}
   if(chart.items.filter(o=>o.originBar===state.bar).length>=1000){toast('На графіку вже 1000 об’єктів. Видаліть зайві перед вставленням.',true);return false}
-  let base=chart.hover;
-  const inside=p=>p&&p.x>=chart.left&&p.x<=chart.right&&p.y>=chart.top&&p.y<=chart.plotBottom;
-  if(!inside(base))base=template.points?.[0]?chart.xy(template.points[0]):null;
-  if(!inside(base))base={x:(chart.left+chart.right)/2,y:(chart.top+chart.plotBottom)/2};
-  const prev=state.textPasteAnchor;
-  if(!prev||prev.generation!==state.generation||Math.abs(prev.x-base.x)>2||Math.abs(prev.y-base.y)>2)state.textPasteCount=0;
-  state.textPasteAnchor={...base,generation:state.generation};const offset=12*(++state.textPasteCount);
-  const x=Math.max(chart.left,Math.min(chart.right,base.x+(base.x+offset>chart.right?-offset:offset)));
-  const y=Math.max(chart.top,Math.min(chart.plotBottom,base.y+(base.y+offset>chart.plotBottom?-offset:offset)));
-  const item={id:crypto.randomUUID(),type:'text',text:template.text,fontSize:template.fontSize,color:template.color,points:[chart.point(x,y)]};
-  const before=chart.snapshot();chart.items.push(item);chart.selected=item.id;chart.hideMode='';panels?.visibility();chart.tool='cursor';chart.pending=[];chart.drag=null;
-  changed(before);toolButtons('cursor');properties(item.id);chart.hint();chart.draw();chart.canvas.focus();return true;
+  try{
+    const item=duplicateDrawing(template),before=chart.snapshot();
+    chart.items.push(item);chart.selected=item.id;chart.hideMode='';panels?.visibility();chart.tool='cursor';chart.pending=[];chart.drag=null;chart.canvas.style.cursor='crosshair';chart.cursorMode='cursor';
+    changed(before);toolButtons('cursor');properties(item.id);panels?.selection(item.id);chart.hint();chart.draw();chart.canvas.focus({preventScroll:true});return true;
+  }catch(err){toast('Не вдалося вставити малюнок: '+err.message,true);return false}
 }
 function setupInlineText(){
   $('chart-text-input').addEventListener('input',positionInlineText);
@@ -3108,11 +3305,12 @@ function setupInlineText(){
   });
   $('chart-text-save').onclick=()=>finishInlineText(true);$('chart-text-cancel').onclick=()=>finishInlineText(false);
   document.addEventListener('pointerdown',e=>{if(state.inlineText&&!$('chart-text-editor').contains(e.target)&&!finishInlineText(true,false)){e.preventDefault();e.stopPropagation()}},true);
-  document.addEventListener('copy',copyChartText);document.addEventListener('paste',pasteChartText);
+  document.addEventListener('copy',copyChartDrawing);document.addEventListener('paste',pasteChartDrawing);
 }
 function download(name,content,type){const url=URL.createObjectURL(content instanceof Blob?content:new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=name;a.style.display='none';document.body.appendChild(a);try{a.click()}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}}
-function exportProject(){if(!finishInlineText(true,false))return;download(`mraz_${state.symbol}_${state.bar}.json`,JSON.stringify({version:1,scope:'symbol',symbol:state.symbol,bar:state.bar,items:cleanItems(),settings},null,2),'application/json')}
+function exportProject(){if(state.replay)return;if(!finishInlineText(true,false))return;download(`mraz_${state.symbol}_${state.bar}.json`,JSON.stringify({version:1,scope:'symbol',symbol:state.symbol,bar:state.bar,items:cleanItems(),settings},null,2),'application/json')}
 async function exportAnalysis(){
+  if(state.replay)return;
   const btn=$('export-analysis');if(btn.disabled||!finishInlineText(true,false))return;
   if(chart.pending.length||chart.drag){toast('Завершіть малювання або натисніть Esc перед вивантаженням.',true);return}
   const label=btn.textContent,symbol=state.symbol,bar=state.bar;
@@ -3139,7 +3337,7 @@ function csv(){
   if(!r||r.symbol!==state.symbol||r.activeBar!==state.bar||r.scope!==state.resultScope||$('csv').disabled)return;
   const keys=['symbol','bar','side','order_time','entry_time','fill','stop','take','closed_by','exit_time','exit','status','reason','pnl','fixed_pnl','fees','ambiguous'];
   const rows=r.positions.map(p=>({...p,order_time:stamp(p.time),entry_time:stamp(p.entry_time),exit_time:stamp(p.exit_time)}));
-  download('mraz_'+r.symbol+'_'+(r.scope==='coin'?'all':r.activeBar)+'_trades.csv',csvData(rows,keys),'text/csv;charset=utf-8');
+  download((state.replay?'mraz_replay_':'mraz_')+r.symbol+'_'+(r.scope==='coin'?'all':r.activeBar)+'_trades.csv',csvData(rows,keys),'text/csv;charset=utf-8');
 }
 function fillSettings(){setMagnetMode(settings.magnet,false);for(const k of ['size','initial','fee','slip','policy'])$(k).value=settings[k];for(const k of ['fib1','fib2']){$(k+'-levels').value=settings[k].levels.join(', ');$(k+'-color').value=settings[k].color;
     $(k+'-bg').value=settings[k].bgColor;$(k+'-opacity').value=settings[k].bgOpacity;backgroundControls(k,settings[k]);
@@ -3160,9 +3358,9 @@ async function start(){
     calculate();
   };
   panels=setupPanels();setupTransfers();
-  setupInlineText();fillSettings();for(const b of document.querySelectorAll('[data-magnet]'))b.onclick=()=>setMagnetMode(b.dataset.magnet);for(const b of document.querySelectorAll('[data-tool]'))b.onclick=()=>panels.choose(b.dataset.tool);for(const b of document.querySelectorAll('[data-bar]'))b.onclick=()=>switchMarket(state.symbol,b.dataset.bar);$('undo').onclick=()=>undo();$('redo').onclick=()=>undo(true);$('delete').onclick=removeSelected;$('clear-chart').onclick=clearChart;$('fit').onclick=()=>chart.fit();$('refresh').onclick=()=>refresh();$('load-first').onclick=()=>refresh();$('sync').onclick=sync;$('recalc').onclick=calculate;$('csv').onclick=csv;$('rank-refresh').onclick=()=>pollRank(true);
+  setupInlineText();setupReplay();fillSettings();for(const b of document.querySelectorAll('[data-magnet]'))b.onclick=()=>setMagnetMode(b.dataset.magnet);for(const b of document.querySelectorAll('[data-tool]'))b.onclick=()=>panels.choose(b.dataset.tool);for(const b of document.querySelectorAll('[data-bar]'))b.onclick=()=>switchMarket(state.symbol,b.dataset.bar);$('undo').onclick=()=>undo();$('redo').onclick=()=>undo(true);$('delete').onclick=removeSelected;$('clear-chart').onclick=clearChart;$('fit').onclick=()=>chart.fit();$('refresh').onclick=()=>refresh();$('load-first').onclick=()=>refresh();$('sync').onclick=sync;$('recalc').onclick=calculate;$('csv').onclick=csv;$('rank-refresh').onclick=()=>pollRank(true);
   for(const k of ['size','initial','fee','slip','policy'])$(k).onchange=()=>{const v=k==='policy'?$(k).value:Number($(k).value);if(k!=='policy'&&(!$(k).value.trim()||(k==='size'&&v>1e7)||(k==='initial'&&v>1e9)||!Number.isFinite(v)||(k==='size'||k==='initial'?v<1e-9:v<0)||((k==='fee'||k==='slip')&&v>100))){$(k).value=settings[k];toast('Некоректне значення',true);return}settings[k]=v;persistStrategy();state.revision++;scheduleCalc()};$('fib-save').onclick=()=>{try{const next={};for(const k of ['fib1','fib2'])next[k]={levels:parseLevels($(k+'-levels').value),color:$(k+'-color').value,...readBackground(k)};Object.assign(settings,next);persistSettings();toast('Два набори Fibonacci збережено')}catch(e){toast(e.message,true)}};
-  window.addEventListener('keydown',e=>{if($('export-options').open||state.importing)return;if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))return;if(e.key==='Escape'){if(chart.drag?.before)chart.items=chart.drag.before;chart.drag=null;panels.choose('cursor');return}if(chart.drag)return;if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();removeSelected()}if((e.ctrlKey||e.metaKey)&&['z','y'].includes(e.key.toLowerCase())){e.preventDefault();undo(e.key.toLowerCase()==='y'||e.shiftKey);return}if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key.toLowerCase()==='m'){e.preventDefault();if(!e.repeat)cycleMagnet();return}const t={h:'horizontal',v:'vertical',t:'trend',f:'fib1',g:'fib2',l:'long',s:'short',n:'text'}[e.key.toLowerCase()];if(t){const tool=e.shiftKey&&['long','short'].includes(t)?t+'2':t;panels.choose(tool)}});window.addEventListener('resize',()=>renderResult(state.result));window.addEventListener('keydown',e=>{if(['Control','Meta'].includes(e.key)&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))chart.setTemporaryMagnet(true)});window.addEventListener('keyup',e=>{if(['Control','Meta'].includes(e.key))chart.setTemporaryMagnet(e.ctrlKey||e.metaKey)});window.addEventListener('blur',()=>chart.setTemporaryMagnet(false));
+  window.addEventListener('keydown',e=>{if($('export-options').open||state.importing)return;if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))return;if(e.key==='Escape'){if(state.replayPick){closeReplayPicker();return}if(chart.drag?.before)chart.items=chart.drag.before;chart.drag=null;panels.choose('cursor');return}if(chart.drag)return;if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();removeSelected()}if((e.ctrlKey||e.metaKey)&&['z','y'].includes(e.key.toLowerCase())){e.preventDefault();undo(e.key.toLowerCase()==='y'||e.shiftKey);return}if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key.toLowerCase()==='m'){e.preventDefault();if(!e.repeat)cycleMagnet();return}const t={h:'horizontal',v:'vertical',t:'trend',f:'fib1',g:'fib2',l:'long',s:'short',n:'text'}[e.key.toLowerCase()];if(t){const tool=e.shiftKey&&['long','short'].includes(t)?t+'2':t;panels.choose(tool)}});window.addEventListener('resize',()=>renderResult(state.result));window.addEventListener('keydown',e=>{if(['Control','Meta'].includes(e.key)&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))chart.setTemporaryMagnet(true)});window.addEventListener('keyup',e=>{if(['Control','Meta'].includes(e.key))chart.setTemporaryMagnet(e.ctrlKey||e.metaKey)});window.addEventListener('blur',()=>chart.setTemporaryMagnet(false));
   await pollRank();await switchMarket(state.symbol,state.bar);
   const restored=readLocal('restored');if(restored!==null){toast('Відновлено свічок: '+Number(restored).toLocaleString('uk-UA'));saveLocal('restored',null)}
   setInterval(()=>{if(!document.hidden)pollRank()},4000);
