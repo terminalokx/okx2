@@ -427,7 +427,7 @@ header .header-right{flex:none;margin-left:auto;gap:6px}
 #whale-toggle{font-size:11px;font-weight:700;width:auto;min-width:48px;padding:0 6px;white-space:nowrap}
 #whale-toggle.active{color:var(--accent);background:var(--over)}
 #whale-status{font-size:10px;line-height:1.2;color:var(--plot-text,var(--muted));pointer-events:auto;max-width:100%}
-</style></head><body>
+.wbt-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin-bottom:10px}.wbt-fields label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}.wbt-fields input,.wbt-fields select{min-width:0;width:100%;border:1px solid var(--input-line);border-radius:5px;background:var(--field);padding:6px;color:var(--text)}#wbt-status{margin:10px 0;overflow-wrap:anywhere}#wbt-curve{background:#000}</style></head><body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
   <symbol id="icon-cursor" viewBox="0 0 24 24"><path d="M12 1v8m0 6v8M1 12h8m6 0h8"/></symbol>
   <symbol id="icon-dot" viewBox="0 0 24 24"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></symbol>
@@ -518,7 +518,22 @@ header .header-right{flex:none;margin-left:auto;gap:6px}
 <main>
 <div id="replay-controls" hidden aria-label="Симулятор ринку"><span id="replay-label">Симулятор ринку</span><div id="replay-picker" hidden><span>Клацніть стартову свічку або виберіть дату (Київ):</span><input id="replay-date" type="datetime-local" aria-label="Стартова дата (Київ)"><button id="replay-start" type="button" class="primary">Почати</button><button id="replay-cancel" type="button">Скасувати</button></div><div id="replay-playing" hidden><button id="replay-play" type="button" class="primary">▶ Пуск</button><button id="replay-step" type="button" title="Відкрити одну наступну свічку">Крок +1</button><button id="replay-ten" type="button" title="Відкрити десять наступних свічок">+10</button><label for="replay-speed">Швидкість</label><select id="replay-speed" aria-label="Свічок за секунду"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option></select><button id="replay-exit" type="button">Вийти</button></div><span id="replay-status" role="status"></span></div><div class="chart-area"><div class="chart-info"><span id="ohlc">Завантаження свічок…</span><span id="source" hidden>Кеш</span><span id="history-status" role="status"></span><span id="whale-status" hidden></span></div><button id="show-tools" class="icon-btn" aria-label="Показати інструменти" data-tip="Показати інструменти" hidden><svg class="ico" aria-hidden="true"><use href="#icon-right"/></svg></button><button id="show-right" class="icon-btn" aria-label="Показати праву панель" data-tip="Показати праву панель" aria-controls="right-rail" aria-expanded="false" hidden><svg class="ico" aria-hidden="true"><use href="#icon-left"/></svg></button><div id="quick-tools" hidden></div><canvas id="chart" tabindex="0" aria-label="Свічковий графік. Виберіть інструмент, потім поставте точки мишею."></canvas><div id="chart-text-editor" class="chart-text-editor" hidden><textarea id="chart-text-input" rows="2" maxlength="2000" aria-label="Редагувати текст на графіку" spellcheck="false"></textarea><div class="inline-text-actions"><span>Ctrl+Enter · Esc</span><button id="chart-text-save" type="button" title="Зберегти текст · Ctrl+Enter" aria-label="Зберегти текст">✓</button><button id="chart-text-cancel" type="button" title="Скасувати редагування · Esc" aria-label="Скасувати редагування">✕</button></div></div><div id="empty-chart" hidden><div id="empty-message">Завантаження…</div><button id="load-first">Завантажити з OKX</button> <button class="primary" id="empty-import">Імпорт даних</button></div><span id="tool-hint"></span></div>
 <section class="tester"><div class="section-head"><div><h2><span id="result-title" style="font-size:inherit;color:inherit;font-weight:inherit;margin:0">Результати ручної стратегії</span> <span id="trade-count">0 угод</span></h2><div class="strategy-filter"><strong id="result-symbol"></strong>
-<select id="result-scope" aria-label="Таймфрейми для розрахунку"><option value="coin">Усі таймфрейми</option><option value="chart" id="current-scope">Поточний графік</option></select></div></div><div><button id="csv" disabled>CSV ↓</button><button id="recalc" class="primary">Перерахувати</button></div></div><div id="stats" class="stats"></div><div class="curve-grid"><div class="curve-box"><div class="graph-title"><strong id="standard-title">Позиція 100 USDT</strong><span>Дохід, USD</span></div><canvas id="curve"></canvas><div class="axis-caption">Кількість закритих угод</div></div><div class="curve-box"><div class="graph-title"><strong>Позиція завжди 100 USDT</strong><span>Дохід, USD</span></div><canvas id="curve100"></canvas><div class="axis-caption">Кількість закритих угод</div></div></div><div class="table-wrap"><table><thead><tr><th>№ / Напрям</th><th>Інтервал</th><th>Вхід (Київ)</th><th>Ціна входу</th><th>Stop Loss</th><th>Take Profit</th><th>Вихід (Київ)</th><th>Стан</th><th>P&L, USD</th><th>При 100 USDT</th></tr></thead><tbody id="trades"></tbody></table></div><p class="model-note">Малюнки й угоди монети видно на всіх таймфреймах. Для кожної угоди враховуються свічки й зустрічні входи з її початкового інтервалу. Вхід — лімітна заявка з початку вибраної свічки. OHLC не показує порядок цін усередині свічки: за замовчуванням стоп має пріоритет. Funding і округлення до лоту не враховано. Long2 / Short2 — без SL і TP, закриття за наступним фактичним зустрічним входом. Угоди одного напряму можуть перекриватися. Ліміт капіталу не застосовується. Просадка — за закритими угодами.</p></section></main>
+<select id="result-scope" aria-label="Таймфрейми для розрахунку"><option value="coin">Усі таймфрейми</option><option value="chart" id="current-scope">Поточний графік</option></select></div></div><div><button id="csv" disabled>CSV ↓</button><button id="recalc" class="primary">Перерахувати</button></div></div><div id="stats" class="stats"></div><div class="curve-grid"><div class="curve-box"><div class="graph-title"><strong id="standard-title">Позиція 100 USDT</strong><span>Дохід, USD</span></div><canvas id="curve"></canvas><div class="axis-caption">Кількість закритих угод</div></div><div class="curve-box"><div class="graph-title"><strong>Позиція завжди 100 USDT</strong><span>Дохід, USD</span></div><canvas id="curve100"></canvas><div class="axis-caption">Кількість закритих угод</div></div></div><div class="table-wrap"><table><thead><tr><th>№ / Напрям</th><th>Інтервал</th><th>Вхід (Київ)</th><th>Ціна входу</th><th>Stop Loss</th><th>Take Profit</th><th>Вихід (Київ)</th><th>Стан</th><th>P&L, USD</th><th>При 100 USDT</th></tr></thead><tbody id="trades"></tbody></table></div><p class="model-note">Малюнки й угоди монети видно на всіх таймфреймах. Для кожної угоди враховуються свічки й зустрічні входи з її початкового інтервалу. Вхід — лімітна заявка з початку вибраної свічки. OHLC не показує порядок цін усередині свічки: за замовчуванням стоп має пріоритет. Funding і округлення до лоту не враховано. Long2 / Short2 — без SL і TP, закриття за наступним фактичним зустрічним входом. Угоди одного напряму можуть перекриватися. Ліміт капіталу не застосовується. Просадка — за закритими угодами.</p></section><section class="tester" id="whale-backtest"><div class="section-head"><div><h2>WHALE Backtest <span>Binance Futures · поточна монета й таймфрейм</span></h2></div><div><button id="wbt-csv" disabled>CSV ↓</button><button id="wbt-run" class="primary">Запустити тест</button></div></div>
+<div class="wbt-fields">
+<label>Режим<select id="wbt-mode"><option value="fixed">Фіксований</option><option value="adaptive">Адаптивний</option><option value="hybrid" selected>Гібридний</option></select></label>
+<label>Період адаптації<input id="wbt-window" type="number" min="20" max="1000" step="1" value="200" required></label>
+<label>Мінімальна сила<input id="wbt-strength" type="number" min="60" max="100" step="1" value="75" required></label>
+<label>Напрямок<select id="wbt-direction"><option value="both">LONG + SHORT</option><option value="long">LONG</option><option value="short">SHORT</option></select></label>
+<label>Вихід<select id="wbt-exit"><option value="opposite">Зустрічний сигнал</option><option value="fixed">Фіксовані SL / TP</option><option value="atr">SL / TP за ATR(14)</option><option value="time">Через N свічок</option></select></label>
+<label>SL (<span id="wbt-unit">%</span>)<input id="wbt-sl" type="number" min="0.01" max="99" step="0.01" value="2" required></label>
+<label>TP<input id="wbt-tp" type="number" min="0.01" max="99" step="0.01" value="4" required></label>
+<label>Кількість свічок<input id="wbt-bars" type="number" min="1" max="10000" step="1" value="12" required></label>
+<label>Позиція, USDT<input id="wbt-size" type="number" min="0.01" max="10000000" step="0.01" value="100" required></label>
+</div><p class="model-note" id="wbt-status" role="status">Готовий до тестування. Потрібна синхронізована статистика WHALE та свічки OKX.</p><div id="wbt-stats" class="stats"></div>
+<div class="curve-box"><div class="graph-title"><strong>Накопичений чистий P&amp;L, USD</strong><span>Закриті угоди</span></div><canvas id="wbt-curve" style="height:220px"></canvas><div class="axis-caption">Моменти закриття угод (одночасні згруповано)</div></div>
+<div class="table-wrap"><table><thead><tr><th>№ / Напрям</th><th>Сила</th><th>Вхід (Київ)</th><th>Ціна входу</th><th>Вихід (Київ)</th><th>Ціна виходу</th><th>Причина / стан</th><th>P&amp;L, USD</th></tr></thead><tbody id="wbt-trades"></tbody></table></div>
+<p class="model-note">Використовує локальну історію: статистика Binance, ціни OKX. Гібридні пороги: max(0,1%, P90 позитивних змін OI), max(0,2 в.п., P85 абсолютної зміни частки LONG), max(5%, P80 абсолютної дельти); лише попередні повні послідовні свічки. Вхід і зустрічний вихід — на відкритті наступної свічки; SL/TP та часовий вихід діють тільки у відповідних режимах. Кожен сигнал створює незалежну позицію; капітал і ліквідність не обмежуються. Комісії, прослизання та пріоритет SL/TP — з налаштувань термінала. Funding, затримка публікації статистики, округлення й ліквідації не моделюються. Незакриті й неповні угоди не включаються в дохідність. Сигнали тесту незалежні від поточного режиму відображення WHALE.</p></section>
+</main>
 <aside class="right-panel" aria-label="Бічна панель" hidden>
 <div id="splitter" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Ширина панелі"></div>
 <section id="pane-watch" class="pane" hidden>
@@ -3578,6 +3593,146 @@ function setupWhale(){
   chart.hooks.onIndicator=whaleDraw;update();setInterval(whaleFetch,5000);document.addEventListener('visibilitychange',whaleFetch);
 }
 
+// WHALE Backtest: snapshot-based, independent of manual drawings and live indicator.
+const WHALE_BT_DEFAULT={mode:'hybrid',window:200,strength:75,direction:'both',exit:'opposite',sl:2,tp:4,bars:12,size:100};
+function whaleBTQuantile(a,q){const s=a.slice().sort((x,y)=>x-y);if(!s.length)return 0;const p=(s.length-1)*q,i=Math.floor(p);return s[i]+(s[Math.min(i+1,s.length-1)]-s[i])*(p-i)}
+function whaleBTMetrics(b,maps,step){
+  if(!b||b.confirm!==1)return null;
+  const [oi,ratio,flow]=maps,t=b.timestamp,e=t+step;
+  const a=oi.get(t),z=oi.get(e),r=ratio.get(t),s=ratio.get(e),f=flow.get(t);
+  if(![a,z,r,s,f?.[0],f?.[1],b.open,b.close].every(Number.isFinite)||a<=0||z<=0||r<0||s<0||f[0]<0||f[1]<0||f[0]+f[1]<=0||b.open<=0)return null;
+  return {oi:100*(z/a-1),share:100*(s/(1+s)-r/(1+r)),delta:100*(f[1]-f[0])/(f[1]+f[0]),change:100*(b.close/b.open-1)};
+}
+function whaleBTSignals(bars,maps,step,cfg){
+  const result=[],history=[];let coverage=0,eligible=0,warmup=0,first=null,last=null,previous=null;
+  for(const b of bars){
+    if(previous!==null&&b.timestamp!==previous+step)history.length=0;previous=b.timestamp;
+    const m=whaleBTMetrics(b,maps,step);
+    if(!m){history.length=0;result.push({available:false,signal:null});continue}
+    coverage++;if(first===null)first=b.timestamp;last=b.timestamp;
+    let signal=null,ready=cfg.mode==='fixed'||history.length>=cfg.window;
+    if(ready){
+      eligible++;let a=.1,r=.2,d=5;
+      if(cfg.mode!=='fixed'){
+        a=whaleBTQuantile(history.map(x=>x.oi).filter(x=>x>0),.9);
+        r=whaleBTQuantile(history.map(x=>Math.abs(x.share)),.85);
+        d=whaleBTQuantile(history.map(x=>Math.abs(x.delta)),.8);
+        if(cfg.mode==='hybrid'){a=Math.max(.1,a);r=Math.max(.2,r);d=Math.max(5,d)}
+      }
+      const dir=Math.sign(m.share);
+      if(m.oi>0&&m.oi>=a&&dir!==0&&Math.abs(m.share)>=r&&dir*m.delta>0&&dir*m.delta>=d&&dir*m.change>0){
+        const strength=Math.round(60+15*Math.min(1,m.oi)+15*Math.min(1,Math.abs(m.share)/2)+10*Math.min(1,Math.abs(m.delta)/30));
+        if(strength>=cfg.strength)signal={direction:dir,strength,...m,thresholds:[a,r,d]};
+      }
+    }else warmup++;
+    result.push({available:true,ready,signal});history.push(m);if(history.length>cfg.window)history.shift();
+  }
+  return {result,coverage,eligible,warmup,first,last};
+}
+function whaleBTSimulate(bars,maps,step,cfg){
+  const signals=whaleBTSignals(bars,maps,step,cfg),closed=[],positions=[];let open=[],pending=null,missed=0,censored=0,atr=null,atrCount=0;
+  const fee=cfg.fee/10000,slip=cfg.slip/10000;
+  const wanted=dir=>cfg.direction==='both'||(dir===1?cfg.direction==='long':cfg.direction==='short');
+  const close=(p,b,raw,reason,time=b.timestamp)=>{
+    const exit=raw*(1-p.dir*slip),fees=(p.entry+exit)*p.qty*fee;
+    Object.assign(p,{exit_time:time,exit,reason,fees,pnl:p.dir*(exit-p.entry)*p.qty-fees,status:'closed'});closed.push(p);
+  };
+  const censor=reason=>{for(const p of open){p.status='incomplete';p.reason=reason;censored++}open=[]};
+  for(let i=0;i<bars.length;i++){
+    const b=bars[i],prev=bars[i-1],contiguous=!prev||b.timestamp===prev.timestamp+step;
+    if(!contiguous){censor('Пропуск свічок');if(pending&&wanted(pending.direction))missed++;pending=null;atr=null;atrCount=0}
+    // Orders generated at the preceding close execute at this bar's open.
+    if(pending&&cfg.exit==='opposite'){
+      const keep=[];for(const p of open){if(p.dir!==pending.direction)close(p,b,b.open,'Зустрічний сигнал');else keep.push(p)}open=keep;
+    }
+    if(pending&&wanted(pending.direction)){
+      const dir=pending.direction,entry=b.open*(1+dir*slip);
+      if(entry>0&&(cfg.exit!=='atr'||(atrCount>=14&&atr>0))){
+        const p={id:positions.length+1,dir,side:dir>0?'LONG':'SHORT',strength:pending.strength,signal_time:prev.timestamp+step,entry_time:b.timestamp,entry,qty:cfg.size/entry,index:i,status:'open',reason:'Кінець доступної історії'};
+        if(cfg.exit==='fixed'||cfg.exit==='atr'){
+          const sd=cfg.exit==='atr'?atr*cfg.sl:entry*cfg.sl/100,td=cfg.exit==='atr'?atr*cfg.tp:entry*cfg.tp/100;
+          p.stop=entry-dir*sd;p.take=entry+dir*td;if(p.stop<=0||p.take<=0){missed++}else{positions.push(p);open.push(p)}
+        }else{positions.push(p);open.push(p)}
+      }else missed++;
+    }
+    const keep=[];
+    for(const p of open){
+      if(cfg.exit==='fixed'||cfg.exit==='atr'){
+        const sl=p.dir===1?b.low<=p.stop:b.high>=p.stop,tp=p.dir===1?b.high>=p.take:b.low<=p.take;
+        if(p.dir*(b.open-p.stop)<=0){close(p,b,b.open,'SL gap');continue}
+        if(p.dir*(b.open-p.take)>=0){close(p,b,b.open,'TP gap');continue}
+        if(sl&&tp){const stop=cfg.policy!=='take';close(p,b,stop?p.stop:p.take,stop?'SL / OHLC':'TP / OHLC',b.timestamp+step);continue}
+        if(sl||tp){close(p,b,sl?p.stop:p.take,sl?'SL':'TP',b.timestamp+step);continue}
+      }
+      if(cfg.exit==='time'&&i-p.index+1>=cfg.bars){close(p,b,b.close,'Час',b.timestamp+step);continue}
+      keep.push(p);
+    }open=keep;
+    // An unknown opposite signal must not be silently treated as no signal.
+    if(cfg.exit==='opposite'&&open.length&&!signals.result[i].ready){
+      if(signals.last!==null&&b.timestamp<=signals.last)censor('Неповна статистика WHALE');
+      else {for(const p of open)p.reason='Кінець спільної історії WHALE';open=[]}
+    }
+    pending=signals.result[i].signal;
+    const tr=Math.max(b.high-b.low,prev&&contiguous?Math.abs(b.high-prev.close):0,prev&&contiguous?Math.abs(b.low-prev.close):0);
+    atrCount++;atr=atr===null?tr:atrCount<=14?atr+(tr-atr)/atrCount:(atr*13+tr)/14;
+  }
+  if(pending&&wanted(pending.direction))missed++;
+  closed.sort((a,b)=>a.exit_time-b.exit_time||a.id-b.id);
+  let total=0,profit=0,loss=0,wins=0,fees=0,peak=0,dd=0;const equity=[0];
+  for(let i=0;i<closed.length;){const t=closed[i].exit_time;do{const p=closed[i++];total+=p.pnl;fees+=p.fees;if(p.pnl>0){wins++;profit+=p.pnl}else loss-=p.pnl}while(i<closed.length&&closed[i].exit_time===t);equity.push(total);peak=Math.max(peak,total);dd=Math.max(dd,peak-total)}
+  return {...signals,positions,closed,equity,total,profit,loss,wins,fees,dd,missed,censored,openCount:positions.filter(p=>p.status==='open').length,signalCount:signals.result.filter(x=>x.signal).length};
+}
+let whaleBTResult=null,whaleBTRunning=false;
+function whaleBTConfig(){
+  const c={};for(const k of ['mode','direction','exit'])c[k]=$('wbt-'+k).value;
+  for(const k of ['window','strength','sl','tp','bars','size']){const el=$('wbt-'+k);if(!el.checkValidity()||!Number.isFinite(Number(el.value)))throw Error('Перевірте параметр '+k);c[k]=Number(el.value)}
+  return c;
+}
+function whaleBTDraw(){
+  const canvas=$('wbt-curve'),r=whaleBTResult,dpr=Math.min(2,window.devicePixelRatio||1),w=Math.max(200,canvas.clientWidth),h=220;
+  canvas.width=w*dpr;canvas.height=h*dpr;const c=canvas.getContext('2d');c.scale(dpr,dpr);c.fillStyle='#000';c.fillRect(0,0,w,h);
+  c.font='11px sans-serif';c.fillStyle='#aeb8c9';if(!r||!r.closed.length){c.textAlign='center';c.fillText('Немає закритих угод для графіка',w/2,h/2);return}
+  const a=r.equity;let lo=0,hi=0;for(const v of a){lo=Math.min(lo,v);hi=Math.max(hi,v)}if(hi===lo){hi+=1;lo-=1}const pad=(hi-lo)*.08;lo-=pad;hi+=pad;
+  const left=65,right=w-14,top=12,bottom=h-25,x=i=>left+(right-left)*i/(a.length-1),y=v=>bottom-(v-lo)/(hi-lo)*(bottom-top);
+  for(let j=0;j<=4;j++){const v=lo+(hi-lo)*j/4,yy=y(v);c.strokeStyle='#242424';c.beginPath();c.moveTo(left,yy);c.lineTo(right,yy);c.stroke();c.fillStyle='#aeb8c9';c.textAlign='right';c.fillText(fmt(v),left-5,yy+4)}
+  c.strokeStyle='#555';c.setLineDash([4,3]);c.beginPath();c.moveTo(left,y(0));c.lineTo(right,y(0));c.stroke();c.setLineDash([]);
+  c.strokeStyle='#42d9a3';c.lineWidth=2;c.beginPath();a.forEach((v,i)=>i?c.lineTo(x(i),y(v)):c.moveTo(x(i),y(v)));c.stroke();c.fillStyle='#aeb8c9';c.textAlign='left';c.fillText('0',left,bottom+16);c.textAlign='right';c.fillText(String(a.length-1),right,bottom+16);
+}
+function whaleBTRender(r){
+  whaleBTResult=r;$('wbt-csv').disabled=!r||!r.positions.length;$('wbt-stats').innerHTML='';$('wbt-trades').innerHTML='';
+  if(r){
+    const n=r.closed.length,by=dir=>r.closed.filter(p=>p.dir===dir),summary=dir=>{const a=by(dir);return a.length+' / '+fmt(a.reduce((s,p)=>s+p.pnl,0))+' $'};
+    const stats=[['Чистий P&L',n?fmt(r.total)+' $':'—'],['Закриті угоди',n],['Win Rate',n?fmt(100*r.wins/n,1)+'%':'—'],['Profit Factor',r.loss?fmt(r.profit/r.loss):r.profit?'∞':'—'],['Середній P&L',n?fmt(r.total/n)+' $':'—'],['Max Drawdown',n?fmt(r.dd)+' $':'—'],['LONG · угоди / P&L',summary(1)],['SHORT · угоди / P&L',summary(-1)],['Комісії',fmt(r.fees)+' $'],['Відкриті / неповні',r.openCount+' / '+r.censored],['Сигнали',r.signalCount],['Пропущені входи',r.missed]];
+    $('wbt-stats').innerHTML=stats.map(([k,v])=>`<div class="stat"><small>${esc(k)}</small><strong>${esc(v)}</strong></div>`).join('');
+    $('wbt-trades').innerHTML=r.positions.slice(-2000).map(p=>`<tr><td>${p.id} · ${p.side}</td><td>${p.strength}</td><td>${stamp(p.entry_time)}</td><td>${price(p.entry)}</td><td>${stamp(p.exit_time)}</td><td>${p.exit!=null?price(p.exit):'—'}</td><td>${esc(p.reason)}</td><td class="${p.pnl>0?'positive':p.pnl<0?'negative':''}">${p.pnl!=null?fmt(p.pnl):'—'}</td></tr>`).join('');
+  }whaleBTDraw();
+}
+async function whaleBTRun(){
+  if(whaleBTRunning)return;const status=$('wbt-status');let cfg;
+  try{cfg={...whaleBTConfig(),fee:settings.fee,slip:settings.slip,policy:settings.policy}}catch(e){status.textContent=e.message;return}
+  if(!state.ready||state.importing||state.replay||!whaleSupported()){status.textContent='Відкрийте звичайний графік 5 хв – 1 день.';return}
+  const key=whaleKey(),market=currentKey(),step=INTERVALS[state.bar],symbol=state.symbol,bar=state.bar;
+  whaleBTRunning=true;$('wbt-run').disabled=true;whaleBTRender(null);status.textContent='Читання локальної історії Binance та OKX…';
+  try{
+    const raw=whale.key===key&&whale.maps?whale.maps:(await db.many([0,1,2].map(i=>whaleCacheId(key,i)))).map(a=>new Map(Array.isArray(a)?a:[]));
+    const maps=raw.map(m=>new Map(m));if(maps.some(m=>!m.size))throw Error('Немає повної статистики Binance. Увімкніть WHALE та синхронізуйте історію в налаштуваннях.');
+    const firsts=maps.map(m=>{let x=Infinity;for(const t of m.keys())x=Math.min(x,t);return x}),after=Math.max(...firsts)-step;
+    const stored=await db.bars(market,{after,confirmed:true});if(currentKey()!==market||state.replay||state.importing)throw Error('Графік змінено. Запустіть тест повторно.');
+    const byTime=new Map(stored.map(b=>[b.timestamp,b]));for(const b of chart.bars)if(b.confirm===1&&b.timestamp>=after)byTime.set(b.timestamp,b);
+    const bars=[...byTime.values()].filter(b=>b.confirm===1&&[b.open,b.high,b.low,b.close].every(x=>Number.isFinite(x)&&x>0)).sort((a,b)=>a.timestamp-b.timestamp);
+    const r=whaleBTSimulate(bars,maps,step,cfg);r.symbol=symbol;r.bar=bar;r.cfg=cfg;whaleBTRender(r);
+    status.textContent=`${symbol} · ${bar} · ${cfg.mode} / ${cfg.strength} · ${r.first===null?'Немає спільних даних':stamp(r.first)+' → '+stamp(r.last+step)+' (Київ)'} · повних свічок: ${r.coverage} · готових після прогріву: ${r.eligible} · прогрів: ${r.warmup}. `+(r.eligible===0?'Недостатньо послідовних даних для вибраного періоду адаптації. ':!r.closed.length?'Закритих угод немає. ':'')+(whale.busy?'Синхронізація триває; повторіть тест після завершення. ':'')+(r.positions.length>2000?'Таблиця: останні 2000; CSV: усі. ':'')+`Комісія ${cfg.fee} bps, прослизання ${cfg.slip} bps на сторону.`;
+  }catch(e){status.textContent=String(e.message||e)}finally{whaleBTRunning=false;$('wbt-run').disabled=false}
+}
+function setupWhaleBT(){
+  const saved=readLocal('whale-backtest',{}),defaults={...WHALE_BT_DEFAULT,...(saved&&typeof saved==='object'?saved:{})};
+  for(const k of Object.keys(WHALE_BT_DEFAULT)){$('wbt-'+k).value=String(defaults[k]);if(!$('wbt-'+k).value)$('wbt-'+k).value=String(WHALE_BT_DEFAULT[k])}
+  const change=()=>{const mode=$('wbt-mode').value,exit=$('wbt-exit').value;$('wbt-window').disabled=mode==='fixed';$('wbt-sl').disabled=$('wbt-tp').disabled=!['fixed','atr'].includes(exit);$('wbt-bars').disabled=exit!=='time';$('wbt-unit').textContent=exit==='atr'?'ATR':'%';try{saveLocal('whale-backtest',whaleBTConfig())}catch{}if(whaleBTResult)$('wbt-status').textContent+=' · Параметри змінено: запустіть тест повторно.'};
+  for(const k of Object.keys(WHALE_BT_DEFAULT))$('wbt-'+k).addEventListener('change',change);change();
+  $('wbt-run').onclick=whaleBTRun;$('wbt-csv').onclick=()=>{const r=whaleBTResult;if(!r)return;const rows=r.positions.map(p=>({...p,symbol:r.symbol,bar:r.bar,mode:r.cfg.mode,signal_time:utcStamp(p.signal_time),entry_time:utcStamp(p.entry_time),exit_time:utcStamp(p.exit_time)}));download('whale_'+r.symbol+'_'+r.bar+'_backtest.csv',csvData(rows,['symbol','bar','mode','id','side','strength','signal_time','entry_time','entry','stop','take','exit_time','exit','status','reason','fees','pnl']),'text/csv;charset=utf-8')};
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(whaleBTDraw).observe($('wbt-curve'));whaleBTDraw();
+}
+
 async function start(){
   try{await db.open()}catch{storageError('IndexedDB недоступна. Дані зберігаються лише до закриття вкладки. Зробіть експорт.')}
   await exchange.init();
@@ -3592,7 +3747,7 @@ async function start(){
     saveLocal('result-scope',state.resultScope);state.revision++;state.result=null;renderResult(null);
     calculate();
   };
-  panels=setupPanels();setupTransfers();setupWhale();
+  panels=setupPanels();setupTransfers();setupWhale();setupWhaleBT();
   setupInlineText();setupReplay();fillSettings();for(const b of document.querySelectorAll('[data-magnet]'))b.onclick=()=>setMagnetMode(b.dataset.magnet);for(const b of document.querySelectorAll('[data-tool]'))b.onclick=()=>panels.choose(b.dataset.tool);for(const b of document.querySelectorAll('[data-bar]'))b.onclick=()=>switchMarket(state.symbol,b.dataset.bar);$('undo').onclick=()=>undo();$('redo').onclick=()=>undo(true);$('delete').onclick=removeSelected;$('clear-chart').onclick=clearChart;$('fit').onclick=()=>chart.fit();$('refresh').onclick=()=>refresh();$('load-first').onclick=()=>refresh();$('sync').onclick=sync;$('recalc').onclick=calculate;$('csv').onclick=csv;$('rank-refresh').onclick=()=>pollRank(true);
   for(const k of ['size','initial','fee','slip','policy'])$(k).onchange=()=>{const v=k==='policy'?$(k).value:Number($(k).value);if(k!=='policy'&&(!$(k).value.trim()||(k==='size'&&v>1e7)||(k==='initial'&&v>1e9)||!Number.isFinite(v)||(k==='size'||k==='initial'?v<1e-9:v<0)||((k==='fee'||k==='slip')&&v>100))){$(k).value=settings[k];toast('Некоректне значення',true);return}settings[k]=v;persistStrategy();state.revision++;scheduleCalc()};$('fib-save').onclick=()=>{try{const next={};for(const k of ['fib1','fib2'])next[k]={levels:parseLevels($(k+'-levels').value),color:$(k+'-color').value,...readBackground(k)};Object.assign(settings,next);persistSettings();toast('Два набори Fibonacci збережено')}catch(e){toast(e.message,true)}};
   window.addEventListener('keydown',e=>{if($('export-options').open||state.importing)return;if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))return;if(e.key==='Escape'){if(state.replayPick){closeReplayPicker();return}if(chart.drag?.before)chart.items=chart.drag.before;chart.drag=null;panels.choose('cursor');return}if(chart.drag)return;if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();removeSelected()}if((e.ctrlKey||e.metaKey)&&['z','y'].includes(e.key.toLowerCase())){e.preventDefault();undo(e.key.toLowerCase()==='y'||e.shiftKey);return}if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key.toLowerCase()==='m'){e.preventDefault();if(!e.repeat)cycleMagnet();return}const t={h:'horizontal',v:'vertical',t:'trend',f:'fib1',g:'fib2',l:'long',s:'short',n:'text'}[e.key.toLowerCase()];if(t){const tool=e.shiftKey&&['long','short'].includes(t)?t+'2':t;panels.choose(tool)}});window.addEventListener('resize',()=>renderResult(state.result));window.addEventListener('keydown',e=>{if(['Control','Meta'].includes(e.key)&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))chart.setTemporaryMagnet(true)});window.addEventListener('keyup',e=>{if(['Control','Meta'].includes(e.key))chart.setTemporaryMagnet(e.ctrlKey||e.metaKey)});window.addEventListener('blur',()=>chart.setTemporaryMagnet(false));
