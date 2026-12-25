@@ -591,6 +591,8 @@ header .header-right{flex:none;margin-left:auto;gap:6px}
 <label>Мінімальна сила (60–100)<input id="whale-min" type="number" min="60" max="100" step="1" value="70"></label>
 <label><input type="checkbox" id="whale-zones" checked> Зони набору (тіло сигнальної свічки, 12 наступних свічок)</label>
 <label><input type="checkbox" id="whale-alerts"> Сповіщення у відкритій вкладці</label>
+<button id="whale-retry" type="button">Перевірити API / повторити</button>
+<p id="whale-diagnostics" class="small-note" role="status" style="white-space:pre-line;overflow-wrap:anywhere">Очікування перевірки API…</p>
 <p class="small-note">OKX: топ-5% за вартістю відкритих позицій, OI в контрактах, дельта агресивних покупок/продажів. Оцінка 60–100 не є ймовірністю. Сигнал лише після закриття свічки за наявності всіх даних. 5 хв–1 день; до 300 останніх точок при завантаженні, історія обмежена API. 1 хв і симулятор не підтримуються. Статистика зберігається в оперативній пам’яті, без заміни або створення угод. Юридичні особи не ідентифікуються.</p></details>
 <details class="settings" open><summary>Вигляд графіка</summary>
 <label>Тема інтерфейсу<select id="theme"><option value="dark">Темна</option><option value="light">Світла</option></select></label>
@@ -1126,14 +1128,21 @@ class BrowserMarket {
           credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal
         });
         if(response.ok)body=await response.json();
-      }catch{throw Error('Немає доступу до OKX із браузера')}
+      }catch(e){
+        if(route.startsWith('rubik/')){
+          if(!this.network||epoch!==this.epoch)throw Error('Оновлення зупинено');
+          if(tryNo<2){await waitMs(1000*2**tryNo);continue}
+          throw Error(e?.name==='AbortError'?'Тайм-аут OKX (15 с)':e instanceof SyntaxError?'OKX повернула не JSON':'Запит заблоковано або немає мережі (можлива CORS / DNS)');
+        }
+        throw Error('Немає доступу до OKX із браузера');
+      }
       finally{clearTimeout(timer)}
       if(epoch!==this.epoch||!this.network)throw Error('Оновлення зупинено');
       if(response.status===429||response.status>=500||['50011','50004'].includes(body?.code)){
         if(tryNo<3){await waitMs(900*2**tryNo);continue}
       }
       if(!response.ok)throw Error('OKX HTTP '+response.status);
-      if(body?.code!=='0'||!Array.isArray(body.data))throw Error(String(body?.msg||'Некоректна відповідь OKX').slice(0,140));
+      if(body?.code!=='0'||!Array.isArray(body.data))throw Error(route.startsWith('rubik/')?('OKX '+String(body?.code??'?')+': '+String(body?.msg||'Некоректна відповідь').slice(0,140)):String(body?.msg||'Некоректна відповідь OKX').slice(0,140));
       return body.data;
     }
   }
@@ -3389,8 +3398,9 @@ function whaleScore(b,prevOI,nextOI,prevRatio,nextRatio,flow){
   const strength=Math.round(60+15*Math.min(1,oi/1)+15*Math.min(1,Math.abs(share)/2)+10*Math.min(1,Math.abs(delta)/30));
   return {direction,strength,oi,share,delta,change,price:b.close};
 }
-const whale={enabled:readLocal('whale-on',true)!==false,min:Math.max(60,Math.min(100,Number(readLocal('whale-min',70))||70)),zones:readLocal('whale-zones',true)!==false,alerts:readLocal('whale-alerts',false)===true,key:null,token:0,busy:false,last:0,error:'',maps:null,seen:0};
+const whale={enabled:readLocal('whale-on',true)!==false,min:Math.max(60,Math.min(100,Number(readLocal('whale-min',70))||70)),zones:readLocal('whale-zones',true)!==false,alerts:readLocal('whale-alerts',false)===true,key:null,token:0,busy:false,last:0,error:'',maps:null,seen:0,diagnostics:[]};
 const whaleRoutes=['rubik/stat/contracts/open-interest-history','rubik/stat/contracts/long-short-position-ratio-contract-top-trader','rubik/stat/taker-volume-contract'];
+const whaleNames=['OI','Top 5% L/S','Taker volume'];
 function whaleKey(){return state.symbol+'@'+state.bar}
 function whaleSupported(){return state.bar!=='1m'}
 function whaleData(b){
@@ -3402,13 +3412,16 @@ function whaleData(b){
 function whaleSignal(b){const d=whaleData(b);return d?whaleScore(b,d.oi0,d.oi1,d.r0,d.r1,d.flow):null}
 function whaleStatus(b=chart.hoverBar()){
   const el=$('whale-status');if(!el)return;el.hidden=!whale.enabled;
+  const diagnostics=$('whale-diagnostics'),retry=$('whale-retry');
+  if(retry)retry.disabled=whale.busy||!whale.enabled||!whaleSupported()||!!state.replay||!exchange.network||!state.ready||state.importing;
+  if(diagnostics)diagnostics.textContent=!whale.enabled?'Індикатор вимкнено':state.replay?'Пауза в симуляторі':!whaleSupported()?'Доступно від 5 хв':!exchange.network?'Офлайн: увімкніть джерело даних':whale.diagnostics.length?whale.diagnostics.map((d,i)=>whaleNames[i]+': '+d).join('\n'):'Очікування перевірки API…';
   if(!whale.enabled)return;
   let label='',detail='';
   if(state.replay)label='WHALE · пауза в симуляторі';
   else if(!whaleSupported())label='WHALE · від 5 хв';
   else if(!exchange.network)label='WHALE · офлайн (дані сесії)';
-  else if(whale.key!==whaleKey()||!whale.maps)label=whale.error?'WHALE · API недоступний':'WHALE · завантаження…';
-  else if(whale.error)label='WHALE · кеш / помилка API';
+  else if(whale.key!==whaleKey()||!whale.maps||whale.maps.some(m=>!m.size))label=whale.busy?'WHALE · завантаження…':whale.error?'WHALE · '+whale.error.split(' | ')[0]:'WHALE · неповні дані';
+  else if(whale.error)label='WHALE · кеш / '+whale.error.split(' | ')[0];
   else label='WHALE · OKX';
   if(!state.replay&&whaleSupported()&&whale.key===whaleKey()&&whale.maps){
     const d=whaleData(b),sig=whaleSignal(b);
@@ -3437,31 +3450,52 @@ function whaleDraw(ch){
   c.restore();
 }
 async function whaleFetch(){
-  const key=whaleKey();if(whale.key!==key){whale.key=key;whale.token++;whale.busy=false;whale.last=0;whale.error='';whale.maps=null;whale.seen=0;chart.draw()}
+  const key=whaleKey();if(whale.key!==key){whale.key=key;whale.token++;whale.busy=false;whale.last=0;whale.error='';whale.maps=null;whale.seen=0;whale.diagnostics=[];chart.draw()}
   whaleStatus();if(!whale.enabled||!whaleSupported()||state.replay||!state.ready||state.importing||!exchange.network||document.hidden||whale.busy||Date.now()-whale.last<60000)return;
-  const token=++whale.token,epoch=exchange.epoch,instId=state.symbol,period=state.bar,initial=!whale.maps;
-  whale.busy=true;whale.last=Date.now();
+  const token=++whale.token,epoch=exchange.epoch,instId=state.symbol,period=state.bar;
+  whale.busy=true;whale.last=Date.now();whale.diagnostics=whaleNames.map(()=> 'очікування');whaleStatus();
   const valid=()=>whale.token===token&&key===whaleKey()&&epoch===exchange.epoch&&whale.enabled&&!state.replay;
   try{
-    const result=await Promise.all(whaleRoutes.map(async(route,index)=>{
-      const map=new Map(whale.maps?.[index]||[]);let end;
-      for(let page=0;page<(initial?3:1);page++){
-        if(!valid())return map;
-        const q={instId,period,limit:'100',...(end?{end:String(end)}:{}),...(index===2?{unit:'1'}:{})};
-        const rows=await exchange.request(route,q,epoch);let oldest=Infinity;
-        for(const row of rows){if(!Array.isArray(row)||row[0]==null||row[0]===''||row[1]==null||row[1]===''||(index===2&&(row[2]==null||row[2]==='')))continue;const t=Number(row[0]),v=Number(row[1]),buy=Number(row[2]);if(!Number.isSafeInteger(t)||t<=0||!Number.isFinite(v)||v<0||(index===0&&v===0)||(index===2&&(!Number.isFinite(buy)||buy<0)))continue;map.set(t,index===2?[v,buy]:v);oldest=Math.min(oldest,t)}
-        if(rows.length<100||!Number.isFinite(oldest)||(end&&oldest>=end))break;end=oldest;
-      }
-      return new Map([...map].sort((a,b)=>a[0]-b[0]).slice(-1440));
-    }));
-    if(!valid())return;if(result.some(m=>!m.size))throw Error('OKX не повернула всі три ряди статистики');
-    whale.maps=result;whale.error='';
+    const result=whaleRoutes.map((_,i)=>new Map(whale.maps?.[i]||[])),errors=[];
+    // Load one endpoint at a time; keep valid pages even if another request fails.
+    for(let index=0;index<whaleRoutes.length;index++){
+      if(!valid())return;
+      const route=whaleRoutes[index],map=result[index],initial=!map.size;
+      let end,problem='';whale.diagnostics[index]='завантаження…';whaleStatus();
+      try{
+        for(let page=0;page<(initial?3:1);page++){
+          if(!valid())return;
+          await waitMs(450);
+          if(!valid())return;
+          const q={instId,period,limit:'100',...(end?{end:String(end)}:{}),...(index===2?{unit:'1'}:{})};
+          const rows=await exchange.request(route,q,epoch);
+          if(!valid())return;
+          let oldest=Infinity,accepted=0;
+          for(const row of rows){
+            if(!Array.isArray(row)||row[0]==null||row[0]===''||row[1]==null||row[1]===''||(index===2&&(row[2]==null||row[2]==='')))continue;
+            const t=Number(row[0]),v=Number(row[1]),buy=Number(row[2]);
+            if(!Number.isSafeInteger(t)||t<=0||!Number.isFinite(v)||v<0||(index===0&&v===0)||(index===2&&(!Number.isFinite(buy)||buy<0)))continue;
+            map.set(t,index===2?[v,buy]:v);oldest=Math.min(oldest,t);accepted++;
+          }
+          if(page===0&&!accepted)problem=rows.length?'некоректний формат даних':'OKX повернула порожній ряд';
+          if(rows.length<100||!Number.isFinite(oldest)||(end&&oldest>=end))break;
+          end=oldest;
+        }
+      }catch(e){if(!valid())return;problem=String(e.message||e)}
+      result[index]=new Map([...map].sort((a,b)=>a[0]-b[0]).slice(-1440));
+      if(problem)errors.push(whaleNames[index]+': '+problem);
+      whale.diagnostics[index]=(problem?problem+' · ':'')+result[index].size+' точок'+(problem&&result[index].size?' (кеш)':'');
+      whaleStatus();
+    }
+    if(!valid())return;
+    whale.maps=result;whale.error=errors.join(' | ');
     const b=[...chart.bars.slice(-6)].reverse().find(x=>whaleData(x));
     if(b&&b.timestamp>whale.seen){const sig=whaleSignal(b);if(whale.seen&&whale.alerts&&sig&&sig.strength>=whale.min&&Date.now()-b.timestamp-INTERVALS[state.bar]<2*INTERVALS[state.bar])toast('WHALE '+(sig.direction>0?'LONG':'SHORT')+' · '+sig.strength+'/100 · '+state.symbol);whale.seen=b.timestamp}
   }catch(e){if(valid())whale.error=String(e.message||e)}finally{if(whale.token===token){whale.busy=false;whaleStatus();chart.draw()}}
 }
 function setupWhale(){
   const toggle=$('whale-toggle'),min=$('whale-min'),zones=$('whale-zones'),alerts=$('whale-alerts');
+  $('whale-retry').onclick=()=>{if(whale.busy)return;whale.last=0;whaleFetch()};
   const update=()=>{toggle.classList.toggle('active',whale.enabled);toggle.setAttribute('aria-pressed',String(whale.enabled));toggle.title=whale.enabled?'Вимкнути індикатор великих трейдерів':'Увімкнути індикатор великих трейдерів';whaleStatus();chart.draw()};
   min.value=String(whale.min);zones.checked=whale.zones;alerts.checked=whale.alerts;
   toggle.onclick=()=>{whale.enabled=!whale.enabled;saveLocal('whale-on',whale.enabled);if(!whale.enabled){whale.token++;whale.busy=false}else whale.last=0;update();whaleFetch()};
