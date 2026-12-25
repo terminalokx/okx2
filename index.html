@@ -588,14 +588,14 @@ header .header-right{flex:none;margin-left:auto;gap:6px}
 <label><input id="use-network" type="checkbox" checked> Оновлювати графік кожні 5 с</label>
 <p class="small-note">Дані надходять з OKX, поки вкладка активна. Вимкніть для роботи з імпортованими свічками без мережі.</p></details>
 <details class="settings"><summary>WHALE · великі трейдери</summary>
-<label>Джерело індикатора<select id="whale-source"><option value="okx">OKX</option><option value="binance">Binance Futures (USDⓈ-M)</option></select></label>
-<div id="whale-binance-options" hidden><label>API Key Binance (якщо потрібен для L/S)<input id="whale-binance-key" type="password" autocomplete="off" spellcheck="false" placeholder="Необов’язково"></label><p class="small-note">Лише ключ із дозволом читання, без Secret Key. Не зберігається та не експортується. Передається тільки до Binance для запиту L/S. Після введення натисніть «Перевірити API / повторити».</p></div>
+<p class="small-note"><strong>Binance Futures (USDⓈ-M)</strong> · максимальна історія REST API</p>
+<div id="whale-binance-options"><label>API Key Binance (якщо потрібен для L/S)<input id="whale-binance-key" type="password" autocomplete="off" spellcheck="false" placeholder="Необов’язково"></label><p class="small-note">Лише ключ із дозволом читання, без Secret Key. Не зберігається та не експортується. Передається тільки до Binance для запиту L/S. Після введення натисніть «Синхронізувати історію WHALE / повторити».</p></div>
 <label>Мінімальна сила (60–100)<input id="whale-min" type="number" min="60" max="100" step="1" value="70"></label>
 <label><input type="checkbox" id="whale-zones" checked> Зони набору (тіло сигнальної свічки, 12 наступних свічок)</label>
 <label><input type="checkbox" id="whale-alerts"> Сповіщення у відкритій вкладці</label>
-<button id="whale-retry" type="button">Перевірити API / повторити</button>
+<button id="whale-retry" type="button">Синхронізувати історію WHALE / повторити</button>
 <p id="whale-diagnostics" class="small-note" role="status" style="white-space:pre-line;overflow-wrap:anywhere">Очікування перевірки API…</p>
-<p class="small-note">OKX: топ-5% за вартістю відкритих позицій. Binance USDⓈ-M: топ-20% за маржинальним балансом. Для обох джерел використовуються OI, співвідношення позицій та дельта агресивних покупок/продажів; напрямок ціни — зі свічок OKX. Дані бірж не змішуються. Оцінка 60–100 не є ймовірністю. Сигнал лише після закриття свічки за наявності всіх даних. 5 хв–1 день; до 300 останніх точок при завантаженні, історія обмежена API. 1 хв і симулятор не підтримуються. Статистика зберігається в оперативній пам’яті, без заміни або створення угод. Юридичні особи не ідентифікуються.</p></details>
+<p class="small-note">Binance USDⓈ-M: топ-20% за маржинальним балансом, OI, співвідношення позицій, дельта агресивних покупок/продажів. Напрямок ціни — зі свічок OKX. Оцінка 60–100 не є ймовірністю. Сигнали лише за повними даними закритих свічок. 5 хв–1 день. REST API: спільна історія до 30 днів, сторінки до 500 точок; старі отримані записи накопичуються у IndexedDB окремо для кожної монети та інтервалу, без автоматичного обрізання. Оновлення раз на хвилину. 1 хв і симулятор не підтримуються. Публічні ZIP-архіви не підключені.</p></details>
 <details class="settings" open><summary>Вигляд графіка</summary>
 <label>Тема інтерфейсу<select id="theme"><option value="dark">Темна</option><option value="light">Світла</option></select></label>
 <label>Стиль свічкового графіка<select id="chart-style"><option value="classic">1. Класичний темний</option><option value="black">2. Чорний OLED</option><option value="midnight">3. Опівнічний синій</option><option value="graphite">4. Графіт</option><option value="violet">5. Фіолетовий</option><option value="forest">6. Лісовий</option><option value="light">7. Класичний світлий</option><option value="paper">8. Пісочний</option><option value="ice">9. Крижаний</option><option value="mono">10. Монохромний</option></select></label>
@@ -3400,16 +3400,15 @@ function whaleScore(b,prevOI,nextOI,prevRatio,nextRatio,flow){
   const strength=Math.round(60+15*Math.min(1,oi/1)+15*Math.min(1,Math.abs(share)/2)+10*Math.min(1,Math.abs(delta)/30));
   return {direction,strength,oi,share,delta,change,price:b.close};
 }
-const whale={source:readLocal('whale-source','okx')==='binance'?'binance':'okx',enabled:readLocal('whale-on',true)!==false,min:Math.max(60,Math.min(100,Number(readLocal('whale-min',70))||70)),zones:readLocal('whale-zones',true)!==false,alerts:readLocal('whale-alerts',false)===true,key:null,token:0,busy:false,last:0,error:'',maps:null,seen:0,diagnostics:[]};
-const whaleRoutes=['rubik/stat/contracts/open-interest-history','rubik/stat/contracts/long-short-position-ratio-contract-top-trader','rubik/stat/taker-volume-contract'];
+const whale={enabled:readLocal('whale-on',true)!==false,min:Math.max(60,Math.min(100,Number(readLocal('whale-min',70))||70)),zones:readLocal('whale-zones',true)!==false,alerts:readLocal('whale-alerts',false)===true,key:null,token:0,busy:false,last:0,error:'',maps:null,seen:0,diagnostics:[],full:[false,false,false],cacheLoaded:false,cacheWarning:'',blockedUntil:0};
 const whaleBinanceRoutes=['openInterestHist','topLongShortPositionRatio','takerlongshortRatio'];
 const whaleBinancePeriods={'5m':'5m','15m':'15m','30m':'30m','1H':'1h','4H':'4h','1Dutc':'1d'};
-function whaleNames(source=whale.source){return ['OI',source==='binance'?'Top 20% L/S':'Top 5% L/S','Taker volume']}
-function whaleSourceName(){return whale.source==='binance'?'Binance':'OKX'}
-function whaleKey(){return whale.source+'@'+state.symbol+'@'+state.bar}
-function whaleBinanceParams(instId,bar,limit,end){
+function whaleNames(){return ['OI','Top 20% L/S','Taker volume']}
+function whaleSourceName(){return 'Binance'}
+function whaleKey(){return 'binance@'+state.symbol+'@'+state.bar}
+function whaleBinanceParams(instId,bar,limit,end,start){
   if(!/^[A-Z0-9]{1,24}-USDT-SWAP$/.test(instId)||!Object.hasOwn(whaleBinancePeriods,bar))throw Error('Непідтримуваний символ або інтервал Binance');
-  return {symbol:instId.replace('-USDT-SWAP','USDT'),period:whaleBinancePeriods[bar],limit:String(limit),...(end?{endTime:String(end)}:{})};
+  return {symbol:instId.replace('-USDT-SWAP','USDT'),period:whaleBinancePeriods[bar],limit:String(limit),...(end!=null?{endTime:String(end)}:{}),...(start!=null?{startTime:String(start)}:{})};
 }
 function whaleNormalizeBinance(row,index){
   if(!row||typeof row!=='object'||Array.isArray(row))return null;
@@ -3433,7 +3432,7 @@ async function whaleBinanceRequest(index,params,valid,apiKey){
       throw Error(e?.name==='AbortError'?'Тайм-аут Binance (15 с)':'Запит Binance заблоковано або немає мережі (можлива CORS / DNS)');
     }finally{clearTimeout(timer)}
     if(!valid()||!exchange.network)throw Error('Оновлення зупинено');
-    if(response.status===418||response.status===429)throw Error('Binance HTTP '+response.status+' · ліміт запитів; повторіть пізніше');
+    if(response.status===418||response.status===429){const retry=Number(response.headers?.get('Retry-After'));whale.blockedUntil=Date.now()+Math.max(response.status===418?300000:60000,Number.isFinite(retry)?retry*1000:0);throw Error('Binance HTTP '+response.status+' · ліміт запитів; пауза перед повтором');}
     if(response.status>=500&&attempt<2){await waitMs(1000*2**attempt);continue}
     if(index===1&&!apiKey&&(response.status===401||body?.code===-2014||body?.code===-2015))throw Error('Binance L/S: потрібен API Key для читання');
     if(!response.ok||!Array.isArray(body))throw Error('Binance HTTP '+response.status+(body?.code!=null?' / '+body.code:'')+(body?.msg?': '+String(body.msg).slice(0,140):'')+(response.status===451?' · регіональне обмеження':''));
@@ -3453,12 +3452,12 @@ function whaleStatus(b=chart.hoverBar()){
   const el=$('whale-status');if(!el)return;el.hidden=!whale.enabled;
   const diagnostics=$('whale-diagnostics'),retry=$('whale-retry');
   if(retry)retry.disabled=whale.busy||!whale.enabled||!whaleSupported()||!!state.replay||!exchange.network||!state.ready||state.importing;
-  if(diagnostics)diagnostics.textContent=!whale.enabled?'Індикатор вимкнено':state.replay?'Пауза в симуляторі':!whaleSupported()?'Доступно від 5 хв':!exchange.network?'Офлайн: увімкніть джерело даних':whale.diagnostics.length?whale.diagnostics.map((d,i)=>whaleNames()[i]+': '+d).join('\n'):'Очікування перевірки API…';
+  if(diagnostics)diagnostics.textContent=!whale.enabled?'Індикатор вимкнено':state.replay?'Пауза в симуляторі':!whaleSupported()?'Доступно від 5 хв':!exchange.network?'Офлайн: увімкніть джерело даних':whale.diagnostics.length?whale.diagnostics.map((d,i)=>whaleNames()[i]+': '+d).join('\n')+(whale.cacheWarning?'\n'+whale.cacheWarning:''):'Очікування перевірки API…';
   if(!whale.enabled)return;
   let label='',detail='';
   if(state.replay)label='WHALE · пауза в симуляторі';
   else if(!whaleSupported())label='WHALE · від 5 хв';
-  else if(!exchange.network)label='WHALE · офлайн (дані сесії)';
+  else if(!exchange.network)label='WHALE · офлайн (локальна історія)';
   else if(whale.key!==whaleKey()||!whale.maps||whale.maps.some(m=>!m.size))label='WHALE · '+whaleSourceName()+' · '+(whale.busy?'завантаження…':whale.error?whale.error.split(' | ')[0]:'неповні дані');
   else if(whale.error)label='WHALE · '+whaleSourceName()+' · кеш / '+whale.error.split(' | ')[0];
   else label='WHALE · '+whaleSourceName();
@@ -3469,7 +3468,7 @@ function whaleStatus(b=chart.hoverBar()){
       if(sig&&sig.strength>=whale.min)detail+=' · '+(sig.direction>0?'LONG':'SHORT')+' '+sig.strength+'/100';
     }else if(b?.confirm===1)detail=' · немає повних даних свічки';else detail=' · очікування закриття свічки';
   }
-  el.textContent=label+detail;el.title=whale.error||whaleSourceName()+': OI, дельта агресивних угод, співвідношення позицій '+(whale.source==='binance'?'топ-20%.':'топ-5%.')+' Оцінка, не ідентифікація юридичних осіб.';
+  el.textContent=label+detail;el.title=whale.error||whaleSourceName()+': OI, дельта агресивних угод, співвідношення позицій '+'топ-20%.'+' Оцінка, не ідентифікація юридичних осіб.';
   const button=$('whale-toggle');button.title=el.textContent+(whale.error?' · '+whale.error:'');
 }
 function whaleDraw(ch){
@@ -3488,55 +3487,88 @@ function whaleDraw(ch){
   }
   c.restore();
 }
+// Independent persistent history: no truncation, no impact on candle/workspace data.
+const WHALE_DAY=86400000, WHALE_LIMIT=500;
+function whaleCacheId(key,index){return 'whale-history/v1/'+key+'/'+index}
+function whaleAccept(row,index){
+  if(!Array.isArray(row)||row[0]==null||row[0]===''||row[1]==null||row[1]===''||(index===2&&(row[2]==null||row[2]==='')))return null;
+  const t=Number(row[0]),v=Number(row[1]),buy=Number(row[2]);
+  if(!Number.isSafeInteger(t)||t<=0||!Number.isFinite(v)||v<0||(index===0&&v===0)||(index===2&&(!Number.isFinite(buy)||buy<0)))return null;
+  return [t,index===2?[v,buy]:v];
+}
+function whaleRangeLabel(map){
+  let lo=Infinity,hi=-Infinity;for(const t of map.keys()){lo=Math.min(lo,t);hi=Math.max(hi,t)}
+  return map.size+' точок'+(map.size?' · '+new Date(lo).toISOString().slice(0,10)+' → '+new Date(hi).toISOString().slice(0,10):'');
+}
+// Query the latest 30-day REST window in non-overlapping, <=500-slot pages.
+// Fixed time windows prevent gaps or loops when the endpoint omits observations.
+function whaleWindows(now,step,lower){
+  const result=[];let end=Math.floor(now/step)*step;
+  const floor=Math.max(Math.ceil((now-30*WHALE_DAY+1)/step)*step,lower??0);
+  while(end>=floor){const start=Math.max(floor,end-(WHALE_LIMIT-1)*step);result.push([start,end]);end=start-step}
+  return result;
+}
+async function whalePersist(key,index,map){
+  // Merge with existing cache atomically, so other tabs cannot erase older data.
+  const id=whaleCacheId(key,index);
+  if(!db.db){await db.set(id,[...map]);return}
+  await new Promise((resolve,reject)=>{
+    const tx=db.db.transaction('local','readwrite'),store=tx.objectStore('local'),request=store.get(id);
+    tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error||Error('Запис історії WHALE перервано'));
+    request.onsuccess=()=>{try{const merged=new Map(Array.isArray(request.result)?request.result:[]);for(const [t,v] of map)merged.set(t,v);store.put([...merged],id)}catch(e){tx.abort()}};
+  });
+}
 async function whaleFetch(){
-  const key=whaleKey();if(whale.key!==key){whale.key=key;whale.token++;whale.busy=false;whale.last=0;whale.error='';whale.maps=null;whale.seen=0;whale.diagnostics=[];chart.draw()}
-  whaleStatus();if(!whale.enabled||!whaleSupported()||state.replay||!state.ready||state.importing||!exchange.network||document.hidden||whale.busy||Date.now()-whale.last<60000)return;
-  const token=++whale.token,epoch=exchange.epoch,instId=state.symbol,period=state.bar,source=whale.source,names=whaleNames(source),apiKey=source==='binance'?$('whale-binance-key').value.trim():'';
-  whale.busy=true;whale.last=Date.now();whale.diagnostics=names.map(()=> 'очікування');whaleStatus();
-  const valid=()=>whale.token===token&&key===whaleKey()&&epoch===exchange.epoch&&whale.enabled&&!state.replay&&exchange.network;
+  const key=whaleKey();if(whale.key!==key){whale.key=key;whale.token++;whale.busy=false;whale.last=0;whale.error='';whale.maps=null;whale.seen=0;whale.diagnostics=[];whale.full=[false,false,false];whale.cacheLoaded=false;whale.cacheWarning='';chart.draw()}
+  whaleStatus();if(!whale.enabled||!whaleSupported()||state.replay||!state.ready||state.importing||document.hidden||whale.busy)return;
+  if(whale.cacheLoaded&&(!exchange.network||Date.now()-whale.last<60000||Date.now()<whale.blockedUntil))return;
+  const token=++whale.token,epoch=exchange.epoch,instId=state.symbol,period=state.bar,names=whaleNames(),apiKey=$('whale-binance-key').value.trim();
+  whale.busy=true;const same=()=>whale.token===token&&key===whaleKey()&&epoch===exchange.epoch&&whale.enabled&&!state.replay;
+  const valid=()=>same()&&exchange.network&&!state.importing;
   try{
-    const result=whaleRoutes.map((_,i)=>new Map(whale.maps?.[i]||[])),errors=[];
-    // Load one endpoint at a time; keep valid pages even if another request fails.
-    for(let index=0;index<whaleRoutes.length;index++){
+    if(!whale.cacheLoaded){
+      const cached=await db.many(names.map((_,i)=>whaleCacheId(key,i)));if(!same())return;
+      whale.maps=cached.map(rows=>new Map(Array.isArray(rows)?rows:[]));whale.cacheLoaded=true;
+      whale.diagnostics=whale.maps.map(whaleRangeLabel);whaleStatus();chart.draw();
+    }
+    if(!valid()||Date.now()<whale.blockedUntil)return;
+    whale.last=Date.now();const result=whale.maps,errors=[],now=Date.now(),step=INTERVALS[period];
+    for(let index=0;index<names.length;index++){
       if(!valid())return;
-      const route=whaleRoutes[index],map=result[index],initial=!map.size;
-      let end,problem='';whale.diagnostics[index]='завантаження…';whaleStatus();
+      if(Date.now()<whale.blockedUntil){errors.push('Ліміт Binance: повтор після паузи');break}
+      const map=result[index];let latest=0;for(const t of map.keys())latest=Math.max(latest,t);
+      const full=!whale.full[index],windows=whaleWindows(now,step,full?0:Math.max(0,latest-9*step));
+      let problem='',received=0,completed=0;
       try{
-        for(let page=0;page<(source==='binance'?1:initial?3:1);page++){
+        for(const [start,end] of windows){
           if(!valid())return;
-          await waitMs(450);
+          whale.diagnostics[index]='завантаження '+(completed+1)+'/'+windows.length+' · '+whaleRangeLabel(map);whaleStatus();
+          await waitMs(450);if(!valid())return;
+          // Retention boundary moves during long loads; never ask outside the supported window.
+          const lo=Math.max(start,Math.ceil((Date.now()-30*WHALE_DAY+1)/step)*step);if(lo>end){completed++;continue}
+          const rows=await whaleBinanceRequest(index,whaleBinanceParams(instId,period,WHALE_LIMIT,end,lo),valid,apiKey);
           if(!valid())return;
-          const q={instId,period,limit:'100',...(end?{end:String(end)}:{}),...(index===2?{unit:'1'}:{})};
-          const rows=source==='binance'?await whaleBinanceRequest(index,whaleBinanceParams(instId,period,initial?300:10,end),valid,apiKey):await exchange.request(route,q,epoch);
+          for(const row of rows){const item=whaleAccept(row,index);if(!item||item[0]<lo||item[0]>end)continue;map.set(...item);received++}
+          if(rows.length&&received===0)throw Error('Некоректний формат або час даних Binance');
+          completed++;
+          try{await whalePersist(key,index,map);if(!db.durable)whale.cacheWarning='IndexedDB недоступна: історія лише до закриття вкладки'}catch(e){whale.cacheWarning='Не вдалося зберегти історію: '+String(e.message||e)}
           if(!valid())return;
-          let oldest=Infinity,accepted=0;
-          for(const row of rows){
-            if(!Array.isArray(row)||row[0]==null||row[0]===''||row[1]==null||row[1]===''||(index===2&&(row[2]==null||row[2]==='')))continue;
-            const t=Number(row[0]),v=Number(row[1]),buy=Number(row[2]);
-            if(!Number.isSafeInteger(t)||t<=0||!Number.isFinite(v)||v<0||(index===0&&v===0)||(index===2&&(!Number.isFinite(buy)||buy<0)))continue;
-            map.set(t,index===2?[v,buy]:v);oldest=Math.min(oldest,t);accepted++;
-          }
-          if(page===0&&!accepted)problem=rows.length?'некоректний формат даних':whaleSourceName()+' повернула порожній ряд';
-          if(rows.length<100||!Number.isFinite(oldest)||(end&&oldest>=end))break;
-          end=oldest;
+          if(index===2)chart.draw();
         }
+        if(!map.size)problem='Binance повернула порожню історію';else whale.full[index]=true;
       }catch(e){if(!valid())return;problem=String(e.message||e)}
-      result[index]=new Map([...map].sort((a,b)=>a[0]-b[0]).slice(-1440));
       if(problem)errors.push(names[index]+': '+problem);
-      whale.diagnostics[index]=(problem?problem+' · ':'')+result[index].size+' точок'+(problem&&result[index].size?' (кеш)':'');
-      whaleStatus();
+      whale.diagnostics[index]=(problem?problem+' · ':'')+whaleRangeLabel(map);whaleStatus();
     }
     if(!valid())return;
-    whale.maps=result;whale.error=errors.join(' | ');
+    whale.error=errors.join(' | ');
     const b=[...chart.bars.slice(-6)].reverse().find(x=>whaleData(x));
     if(b&&b.timestamp>whale.seen){const sig=whaleSignal(b);if(whale.seen&&whale.alerts&&sig&&sig.strength>=whale.min&&Date.now()-b.timestamp-INTERVALS[state.bar]<2*INTERVALS[state.bar])toast('WHALE '+(sig.direction>0?'LONG':'SHORT')+' · '+sig.strength+'/100 · '+state.symbol);whale.seen=b.timestamp}
-  }catch(e){if(valid())whale.error=String(e.message||e)}finally{if(whale.token===token){whale.busy=false;whaleStatus();chart.draw()}}
+  }catch(e){if(same())whale.error=String(e.message||e)}finally{if(whale.token===token){whale.busy=false;whaleStatus();chart.draw()}}
 }
 function setupWhale(){
-  const toggle=$('whale-toggle'),min=$('whale-min'),zones=$('whale-zones'),alerts=$('whale-alerts'),source=$('whale-source');
-  source.value=whale.source;$('whale-binance-options').hidden=whale.source!=='binance';
-  source.onchange=()=>{whale.source=source.value==='binance'?'binance':'okx';saveLocal('whale-source',whale.source);$('whale-binance-options').hidden=whale.source!=='binance';if(whale.source!=='binance')$('whale-binance-key').value='';whaleFetch()};
-  $('whale-retry').onclick=()=>{if(whale.busy)return;whale.last=0;whaleFetch()};
+  const toggle=$('whale-toggle'),min=$('whale-min'),zones=$('whale-zones'),alerts=$('whale-alerts');
+  $('whale-retry').onclick=()=>{if(whale.busy||Date.now()<whale.blockedUntil)return;whale.last=0;whale.full=[false,false,false];whaleFetch()};
   const update=()=>{toggle.classList.toggle('active',whale.enabled);toggle.setAttribute('aria-pressed',String(whale.enabled));toggle.title=whale.enabled?'Вимкнути індикатор великих трейдерів':'Увімкнути індикатор великих трейдерів';whaleStatus();chart.draw()};
   min.value=String(whale.min);zones.checked=whale.zones;alerts.checked=whale.alerts;
   toggle.onclick=()=>{whale.enabled=!whale.enabled;saveLocal('whale-on',whale.enabled);if(!whale.enabled){whale.token++;whale.busy=false}else whale.last=0;update();whaleFetch()};
