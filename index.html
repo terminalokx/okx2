@@ -688,7 +688,7 @@ header .header-right{flex:none;margin-left:auto;gap:6px}
 <div class="option"><button id="delete" data-name="Видалити вибране"><svg class="ico" aria-hidden="true"><use href="#icon-trash"/></svg><span>Видалити вибране</span><kbd>Del</kbd></button></div>
 <div class="option"><button id="clear-chart" data-name="Очистити всі таймфрейми"><svg class="ico" aria-hidden="true"><use href="#icon-trash"/></svg><span>Очистити всі таймфрейми</span><kbd></kbd></button></div>
 </section>
-<section hidden class="flyout" id="menu-indicators" aria-label="Індикатори"><h3>Індикатори</h3><div class="option"><button id="pivot-menu-toggle" aria-pressed="false"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M3 4l5 10 5-7 4 5 4-6M8 17h13"/></svg><span>Pivot Low</span><kbd id="pivot-menu-status"></kbd></button><button type="button" class="icon-btn tool-gear" data-settings="pivot" aria-label="Налаштування: Pivot Low" data-tip="Налаштування: Pivot Low"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg></button></div></section>
+<section hidden class="flyout" id="menu-indicators" aria-label="Індикатори"><h3>Індикатори</h3><div class="option"><button id="pivot-menu-toggle" aria-pressed="false"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M3 4l5 10 5-7 4 5 4-6M8 17h13"/></svg><span>Pivot Low</span><kbd id="pivot-menu-status"></kbd></button><button type="button" class="icon-btn tool-gear" data-settings="pivot" aria-label="Налаштування: Pivot Low" data-tip="Налаштування: Pivot Low"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg></button></div><div class="option"><button id="swing-pivot-toggle" aria-pressed="false"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M3 17l5-12 5 14 5-11 3 7M8 2v3m5 14v3"/></svg><span>Pivot High/Low + %</span><kbd id="swing-pivot-status"></kbd></button><button type="button" class="icon-btn tool-gear" data-settings="swing-pivot" aria-label="Налаштування: Pivot High/Low + %" data-tip="Налаштування: Pivot High/Low + %"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg></button></div></section>
 <dialog id="tool-settings-dialog" aria-labelledby="tool-settings-title"><div class="panel-title"><h2 id="tool-settings-title">Налаштування</h2><button type="button" id="close-tool-settings" class="icon-btn" aria-label="Закрити"><svg class="ico" aria-hidden="true"><use href="#icon-close"/></svg></button></div><div class="sheet modal-body"><section id="modal-fib" class="modal-section" hidden><div class="fib-group" id="modal-fib1"><label>Fib A · рівні<input id="fib1-levels" value="0, 0.236, 0.382, 0.5, 0.618, 0.786, 1"></label>
 <div class="two"><label>Колір ліній<input type="color" id="fib1-color" value="#64a5ff"></label>
 <label>Базовий фон<input type="color" id="fib1-bg" value="#64a5ff"></label></div>
@@ -704,7 +704,15 @@ header .header-right{flex:none;margin-left:auto;gap:6px}
 <label>Свічок праворуч<input id="pivot-right" type="number" min="1" max="100" step="1" value="3"></label>
 <label>Відступ від Low, %<input id="pivot-offset" type="number" min="0" max="99" step="0.01" value="0.33"></label>
 <div class="two"><label>Колір променя<input id="pivot-color" type="color" value="#e89b35"></label><label>Товщина<input id="pivot-width" type="number" min="0.5" max="5" step="0.05" value="1.15"></label></div>
-<p class="small-note">Один горизонтальний промінь: Low × (1 − відступ / 100). Зупиняється при першому торканні наступною свічкою, включно з тінями. Півоти підтверджуються заданою кількістю закритих свічок праворуч.</p></section><section id="modal-appearance" class="modal-section" hidden>
+<p class="small-note">Один горизонтальний промінь: Low × (1 − відступ / 100). Зупиняється при першому торканні наступною свічкою, включно з тінями. Півоти підтверджуються заданою кількістю закритих свічок праворуч.</p></section>
+<section id="modal-swing-pivot" class="modal-section" hidden>
+<label>Свічок ліворуч<input id="swing-pivot-left" type="number" min="1" max="100" step="1" value="21"></label>
+<label>Свічок праворуч<input id="swing-pivot-right" type="number" min="1" max="100" step="1" value="12"></label>
+<label>Мінімальний рух ціни, %<input id="swing-pivot-move" type="number" min="0" max="1000" step="0.01" value="4"></label>
+<div class="two"><label>Колір максимумів<input id="swing-pivot-highColor" type="color" value="#ef5350"></label><label>Колір мінімумів<input id="swing-pivot-lowColor" type="color" value="#26a69a"></label></div>
+<label>Відображення<select id="swing-pivot-style"><option value="lines">Вертикальні лінії та маркери</option><option value="markers">Тільки маркери</option><option value="vertical">Тільки вертикальні лінії</option></select></label>
+<p class="small-note">Pivot High / Low: екстремум серед заданої кількості свічок. Фільтр — максимальна амплітуда від півота до протилежного екстремуму ліворуч або праворуч, у % від ціни півота. Підтвердження тільки після закриття всіх правих свічок. Маркер відображається на свічці півота, а не підтвердження.</p>
+</section><section id="modal-appearance" class="modal-section" hidden>
 <label>Тема інтерфейсу<select id="theme"><option value="dark">Темна</option><option value="light">Світла</option></select></label>
 <label>Стиль свічкового графіка<select id="chart-style"><option value="classic">1. Класичний темний</option><option value="black">2. Чорний OLED</option><option value="midnight">3. Опівнічний синій</option><option value="graphite">4. Графіт</option><option value="violet">5. Фіолетовий</option><option value="forest">6. Лісовий</option><option value="light">7. Класичний світлий</option><option value="paper">8. Пісочний</option><option value="ice">9. Крижаний</option><option value="mono">10. Монохромний</option></select></label>
 <div id="chart-style-preview" aria-label="Попередній перегляд кольорів" class="chart-style-preview"><span class="style-candle up"></span><span class="style-candle down"></span><span class="style-candle up tall"></span><span class="style-candle down short"></span><span class="style-candle up tall"></span></div><p class="small-note">Фон, свічки, сітка й цінова шкала. Стиль зберігається автоматично.</p>
@@ -1542,6 +1550,8 @@ function checkedExtras(raw={}){
   const out={};
   for(const [k,v] of Object.entries(raw)){
     if(k==='pivot-low-on'&&typeof v==='boolean')out[k]=v;
+    if(k==='swing-pivot-on'&&typeof v==='boolean')out[k]=v;
+    if(k==='swing-pivot-config'&&v&&typeof v==='object')out[k]=checkedSwingPivotConfig(v);
     if(k==='pivot-low-config'&&v&&typeof v==='object'){const cfg={};for(const key of ['left','right'])if(Number.isInteger(v[key])&&v[key]>=1&&v[key]<=100)cfg[key]=v[key];if(Number.isFinite(v.offset)&&v.offset>=0&&v.offset<=99)cfg.offset=v.offset;if(/^#[0-9a-f]{6}$/i.test(v.color))cfg.color=v.color;if(Number.isFinite(v.width)&&v.width>=.5&&v.width<=5)cfg.width=v.width;out[k]=cfg;}
     if((k==='okx-note-general'||/^okx-note-[A-Z0-9]{1,24}-USDT-SWAP$/.test(k))&&typeof v==='string')out[k]=v.slice(0,10000);
     if(k==='okx-symbols'&&Array.isArray(v))out[k]=v.filter(s=>typeof s==='string'&&/^[A-Z0-9]{1,24}-USDT-SWAP$/.test(s));
@@ -2312,6 +2322,7 @@ function setupPanels(){
   $('pivot-toggle').oncontextmenu=e=>{e.preventDefault();if(pop!==indicatorMenu)showIndicators(e)};
   $('pivot-toggle').onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();showIndicators(e)}};
   $('pivot-menu-toggle').onclick=()=>{$('pivot-toggle').click();dismiss()};
+  indicatorMenu.addEventListener('click',e=>{if(e.target.closest('#swing-pivot-toggle'))dismiss()});
   function positionQuick(){
     const el=$('quick-tools');if(el.hidden)return;
     el.style.left=clamp(pref.quickX??24,0,Math.max(0,el.parentElement.clientWidth-el.offsetWidth))+'px';
@@ -2636,12 +2647,13 @@ function setupPanels(){
       const group=key.slice(6);
       key=group==='smile'?'sticker':group==='remove'?'remove':group==='magnet'?'magnet':group==='visibility'?'visibility':pref.chosen[group]||$('menu-'+group).querySelector('[data-tool]')?.dataset.tool||group;
     }
-    const names={pivot:'Pivot Low',appearance:'Вигляд графіка',magnet:'Магніт',visibility:'Видимість',remove:'Видалення',delete:'Видалення вибраного', 'clear-chart':'Очищення графіка',measure:'Лінійка',zoom:'Масштаб',stay:'Режим малювання',lock:'Блокування',sticker:'Піктограми'};
+    const names={pivot:'Pivot Low','swing-pivot':'Pivot High/Low + %',appearance:'Вигляд графіка',magnet:'Магніт',visibility:'Видимість',remove:'Видалення',delete:'Видалення вибраного', 'clear-chart':'Очищення графіка',measure:'Лінійка',zoom:'Масштаб',stay:'Режим малювання',lock:'Блокування',sticker:'Піктограми'};
     $('tool-settings-title').textContent=names[key]||toolEntry(key)?.dataset.name||key;
-    for(const id of ['modal-fib','modal-pivot','modal-appearance','modal-tool'])$(id).hidden=true;
+    for(const id of ['modal-fib','modal-pivot','modal-swing-pivot','modal-appearance','modal-tool'])$(id).hidden=true;
     $('modal-fib1').hidden=key!=='fib1';$('modal-fib2').hidden=key!=='fib2';
     if(key==='fib1'||key==='fib2'){fillSettings();$('modal-fib').hidden=false}
     else if(key==='pivot')$('modal-pivot').hidden=false;
+    else if(key==='swing-pivot')$('modal-swing-pivot').hidden=false;
     else if(key==='appearance')$('modal-appearance').hidden=false;
     else{
       const host=$('modal-tool');host.hidden=false;host.replaceChildren();
@@ -3510,7 +3522,76 @@ function setupPivotLow(){
     const el=$('pivot-'+k);el.value=String(pivotLow[k]);
     el.onchange=()=>{const v=k==='color'?el.value:Number(el.value);if(!el.value.trim()||!el.checkValidity()||(k!=='color'&&!Number.isFinite(v))){el.value=String(pivotLow[k]);return}pivotLow[k]=v;pivotLow.bars=null;persist();update()};
   }
-  chart.hooks.onIndicator=pivotLowDraw;update();
+  chart.hooks.onIndicator=ch=>{pivotLowDraw(ch);swingPivotDraw(ch)};update();
+}
+
+
+// Independent confirmed swing pivots with a percentage amplitude filter.
+const SWING_PIVOT_DEFAULTS={left:21,right:12,move:4,highColor:'#ef5350',lowColor:'#26a69a',style:'lines'};
+function checkedSwingPivotConfig(raw){
+  const cfg={};
+  for(const k of ['left','right'])if(Number.isInteger(raw?.[k])&&raw[k]>=1&&raw[k]<=100)cfg[k]=raw[k];
+  if(Number.isFinite(raw?.move)&&raw.move>=0&&raw.move<=1000)cfg.move=raw.move;
+  for(const k of ['highColor','lowColor'])if(/^#[0-9a-f]{6}$/i.test(raw?.[k]))cfg[k]=raw[k];
+  if(['lines','markers','vertical'].includes(raw?.style))cfg.style=raw.style;
+  return cfg;
+}
+const swingPivot={enabled:readLocal('swing-pivot-on',true)!==false,...SWING_PIVOT_DEFAULTS,...checkedSwingPivotConfig(readLocal('swing-pivot-config',{})),bars:null,points:[]};
+function buildSwingPivots(bars,left,right,move){
+  const points=[];
+  for(let i=left;i+right<bars.length;i++){
+    const b=bars[i];
+    if(b.confirm!==1||!Number.isFinite(b.high)||!Number.isFinite(b.low)||b.low<=0||b.high<b.low)continue;
+    let high=true,low=true,valid=true,minOther=Infinity,maxOther=-Infinity;
+    for(let j=i-left;j<=i+right;j++){
+      const q=bars[j];
+      if(q.confirm!==1||!Number.isFinite(q.high)||!Number.isFinite(q.low)||q.low<=0||q.high<q.low){valid=false;break}
+      if(j===i)continue;
+      if(q.high>b.high)high=false;
+      if(q.low<b.low)low=false;
+      if(!high&&!low){valid=false;break}
+      minOther=Math.min(minOther,q.low);maxOther=Math.max(maxOther,q.high);
+    }
+    if(!valid)continue;
+    const highMove=(b.high-minOther)/b.high*100,lowMove=(maxOther-b.low)/b.low*100;
+    if(high&&highMove+1e-10>=move)points.push({index:i,confirmedAt:i+right,price:b.high,type:'high',move:highMove});
+    if(low&&lowMove+1e-10>=move)points.push({index:i,confirmedAt:i+right,price:b.low,type:'low',move:lowMove});
+  }
+  return points;
+}
+function swingPivotDraw(ch){
+  if(!swingPivot.enabled||ch.hideMode==='all'||!(ch.step>0))return;
+  if(swingPivot.bars!==ch.bars){swingPivot.points=buildSwingPivots(ch.bars,swingPivot.left,swingPivot.right,swingPivot.move);swingPivot.bars=ch.bars}
+  const c=ch.ctx;c.save();c.beginPath();c.rect(ch.left,ch.top,ch.right-ch.left,ch.plotBottom-ch.top);c.clip();
+  for(const p of swingPivot.points){
+    if(p.index<ch.start-1)continue;if(p.index>ch.end)break;
+    const x=ch.xIndex(p.index),y=ch.y(p.price),high=p.type==='high',color=high?swingPivot.highColor:swingPivot.lowColor;
+    if(swingPivot.style!=='markers'){c.globalAlpha=.65;ch.line({x,y:ch.top},{x,y:ch.plotBottom},color,1,[4,3]);c.globalAlpha=1}
+    if(swingPivot.style!=='vertical'){
+      const tip=y+(high?-3:3),base=tip+(high?-8:8);
+      c.fillStyle=color;c.beginPath();c.moveTo(x,tip);c.lineTo(x-4,base);c.lineTo(x+4,base);c.closePath();c.fill();
+    }
+  }
+  c.restore();
+}
+function setupSwingPivot(){
+  const toggle=$('swing-pivot-toggle');
+  const keys=Object.keys(SWING_PIVOT_DEFAULTS);
+  const update=()=>{
+    toggle.classList.toggle('active',swingPivot.enabled);toggle.setAttribute('aria-pressed',String(swingPivot.enabled));
+    $('swing-pivot-status').textContent=swingPivot.enabled?'Увімк.':'Вимк.';chart.draw();
+  };
+  toggle.onclick=()=>{swingPivot.enabled=!swingPivot.enabled;saveLocal('swing-pivot-on',swingPivot.enabled);update()};
+  for(const k of keys){
+    const el=$('swing-pivot-'+k);el.value=String(swingPivot[k]);
+    el.onchange=()=>{
+      const v=['left','right','move'].includes(k)?Number(el.value):el.value;
+      if(!el.value.trim()||!el.checkValidity()||!Object.hasOwn(checkedSwingPivotConfig({[k]:v}),k)){el.value=String(swingPivot[k]);return}
+      swingPivot[k]=v;swingPivot.bars=null;
+      saveLocal('swing-pivot-config',Object.fromEntries(keys.map(key=>[key,swingPivot[key]])));update();
+    };
+  }
+  update();
 }
 
 function saveFibDefaults(){try{const next={};for(const k of ['fib1','fib2'].filter(k=>!$('modal-'+k).hidden))next[k]={levels:parseLevels($(k+'-levels').value),color:$(k+'-color').value,...readBackground(k)};Object.assign(settings,next);persistSettings();toast('Налаштування Fibonacci збережено');return true}catch(e){const field=$('modal-fib').querySelector('.fib-group:not([hidden]) input');field?.setCustomValidity(e.message);field?.reportValidity();field?.addEventListener('input',()=>field.setCustomValidity(''),{once:true});toast(e.message,true);return false}}
@@ -3529,7 +3610,7 @@ async function start(){
     saveLocal('result-scope',state.resultScope);state.revision++;state.result=null;renderResult(null);
     calculate();
   };
-  panels=setupPanels();setupTransfers();setupPivotLow();
+  panels=setupPanels();setupTransfers();setupPivotLow();setupSwingPivot();
   setupInlineText();setupReplay();fillSettings();for(const b of document.querySelectorAll('[data-magnet]'))b.onclick=()=>setMagnetMode(b.dataset.magnet);for(const b of document.querySelectorAll('[data-tool]'))b.onclick=()=>panels.choose(b.dataset.tool);for(const b of document.querySelectorAll('[data-bar]'))b.onclick=()=>switchMarket(state.symbol,b.dataset.bar);$('undo').onclick=()=>undo();$('redo').onclick=()=>undo(true);$('delete').onclick=removeSelected;$('clear-chart').onclick=clearChart;$('fit').onclick=()=>chart.fit();$('refresh').onclick=()=>refresh();$('load-first').onclick=()=>refresh();$('sync').onclick=sync;$('recalc').onclick=calculate;$('csv').onclick=csv;$('rank-refresh').onclick=()=>pollRank(true);
   $('fib-save').onclick=saveFibDefaults;
   window.addEventListener('keydown',e=>{if($('export-options').open||$('tool-settings-dialog').open||state.importing)return;if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))return;if(e.key==='Escape'){if(state.replayPick){closeReplayPicker();return}if(chart.drag?.before)chart.items=chart.drag.before;chart.drag=null;panels.choose('cursor');return}if(chart.drag)return;if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();removeSelected()}if((e.ctrlKey||e.metaKey)&&['z','y'].includes(e.key.toLowerCase())){e.preventDefault();undo(e.key.toLowerCase()==='y'||e.shiftKey);return}if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key.toLowerCase()==='m'){e.preventDefault();if(!e.repeat)cycleMagnet();return}const t={h:'horizontal',v:'vertical',t:'trend',f:'fib1',g:'fib2',l:'long',s:'short',n:'text'}[e.key.toLowerCase()];if(t){const tool=e.shiftKey&&['long','short'].includes(t)?t+'2':t;panels.choose(tool)}});window.addEventListener('resize',()=>renderResult(state.result));window.addEventListener('keydown',e=>{if(['Control','Meta'].includes(e.key)&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))chart.setTemporaryMagnet(true)});window.addEventListener('keyup',e=>{if(['Control','Meta'].includes(e.key))chart.setTemporaryMagnet(e.ctrlKey||e.metaKey)});window.addEventListener('blur',()=>chart.setTemporaryMagnet(false));
