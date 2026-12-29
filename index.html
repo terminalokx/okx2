@@ -141,6 +141,9 @@ kbd{font-family:inherit;font-size:12px;color:var(--muted);margin-left:auto}
 .section-head h2 span,.section-head p,.model-note{font-size:11px;color:var(--muted);font-weight:400}
 .section-head h2 span{margin-left:6px}
 .section-head button{font-size:12px}
+.tester.is-collapsed .section-head{margin-bottom:0}
+.tester.is-collapsed .strategy-filter,.tester.is-collapsed #result-actions{display:none!important}
+#toggle-results{white-space:nowrap}
 .stats,.curve-grid{display:grid;margin:0 0 16px;grid-template-columns:repeat(6,minmax(0,1fr))}
 .stat{padding:9px 7px;border:1px solid var(--line);overflow-wrap:anywhere}
 .stat small,.axis-caption,.graph-title span{font-size:11px;color:var(--muted)}
@@ -425,13 +428,13 @@ header .header-right{flex:none;margin-left:auto;gap:6px}
 #replay-status{color:var(--muted);font-variant-numeric:tabular-nums}
 #replay-toggle.active{color:var(--accent);background:var(--over)}
 #replay-label{font-weight:600;color:var(--accent)}
-#swing-pivot-primary{font-size:11px;font-weight:700;width:auto;min-width:48px;padding:0 6px;white-space:nowrap}
-#swing-pivot-primary.active{color:var(--accent);background:var(--over)}
+#pivot-toggle{font-size:11px;font-weight:700;width:auto;min-width:48px;padding:0 6px;white-space:nowrap}
+#pivot-toggle.active{color:var(--accent);background:var(--over)}
 
 /* Compact tool controls and centered settings dialog */
 .option .tool-gear{flex:none;width:30px;margin:0;padding:0}
 .option .tool-gear:hover{color:var(--accent);background:var(--over)}
-#swing-pivot-primary{width:36px;min-width:0;padding:0 3px 0 0}
+#pivot-toggle{width:36px;min-width:0;padding:0 3px 0 0}
 #tool-settings-dialog{position:fixed;inset:0;margin:auto;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);box-shadow:var(--shadow);}
 #tool-settings-dialog::backdrop{background:#03081299}
 #tool-settings-dialog .panel-title{position:sticky;top:0;background:var(--panel);z-index:1}
@@ -464,7 +467,8 @@ header .header-right{flex:none;margin-left:auto;gap:6px}
   <symbol id="icon-long2" viewBox="0 0 24 24"><path d="M4 20 20 4M8 4h12v12"/></symbol>
   <symbol id="icon-short2" viewBox="0 0 24 24"><path d="M4 4l16 16M8 20h12V8"/></symbol>
   <symbol id="icon-brush" viewBox="0 0 24 24"><path d="M7 14C10 9 18 2 21 2c2 2-6 12-10 15M7 14c-5 0-2 5-6 6 4 2 9 2 10-3zM13 8l3 3"/></symbol>
-  <symbol id="icon-rectangle" viewBox="0 0 24 24"><path d="M6 5h12m2 2v10m-2 2H6m-2-2V7M2 3h4v4H2zM18 3h4v4h-4zM2 17h4v4H2zM18 17h4v4h-4z"/></symbol>
+  <symbol id="icon-rectangle" viewBox="0 0 24 24"><path stroke="#26a69a" d="M6 5h12m2 2v10m-2 2H6m-2-2V7M2 3h4v4H2zM18 3h4v4h-4zM2 17h4v4H2zM18 17h4v4h-4z"/></symbol>
+  <symbol id="icon-rectangle2" viewBox="0 0 24 24"><path stroke="#f05a68" d="M6 5h12m2 2v10m-2 2H6m-2-2V7M2 3h4v4H2zM18 3h4v4h-4zM2 17h4v4H2zM18 17h4v4h-4z"/></symbol>
   <symbol id="icon-ellipse" viewBox="0 0 24 24"><path d="M2 12a10 7 0 1 0 20 0a10 7 0 1 0-20 0"/></symbol>
   <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M2 22 21 3m-11 3 11-3-3 11"/></symbol>
   <symbol id="icon-text" viewBox="0 0 24 24"><path d="M5 7V4h14v3M12 4v16m-4 0h8"/></symbol>
@@ -520,7 +524,6 @@ header .header-right{flex:none;margin-left:auto;gap:6px}
 <div class="tool-group" data-group="cursor"><button id="pick-cursor" class="icon-btn" aria-label="Перехрестя" data-tip="Перехрестя" ><svg class="ico" aria-hidden="true"><use href="#icon-cursor"/></svg></button><button id="more-cursor" class="icon-btn" aria-label="Курсори" data-tip="Курсори" aria-expanded="false" aria-controls="menu-cursor"><svg class="ico" aria-hidden="true"><use href="#icon-right"/></svg></button></div>
 <div class="tool-group" data-group="lines"><button id="pick-lines" class="icon-btn" aria-label="Трендова лінія" data-tip="Трендова лінія" ><svg class="ico" aria-hidden="true"><use href="#icon-trend"/></svg></button><button id="more-lines" class="icon-btn" aria-label="Лінії" data-tip="Лінії" aria-expanded="false" aria-controls="menu-lines"><svg class="ico" aria-hidden="true"><use href="#icon-right"/></svg></button></div>
 <div class="tool-group" data-group="fib"><button id="pick-fib" class="icon-btn" aria-label="Рівні Fibonacci A" data-tip="Рівні Fibonacci A" ><svg class="ico" aria-hidden="true"><use href="#icon-fib1"/></svg></button><button id="more-fib" class="icon-btn" aria-label="Фібоначчі" data-tip="Фібоначчі" aria-expanded="false" aria-controls="menu-fib"><svg class="ico" aria-hidden="true"><use href="#icon-right"/></svg></button></div>
-<div class="tool-group" data-group="patterns"><button id="pick-patterns" class="icon-btn" aria-label="Патерн XABCD" data-tip="Патерн XABCD" ><svg class="ico" aria-hidden="true"><use href="#icon-xabcd"/></svg></button><button id="more-patterns" class="icon-btn" aria-label="Патерни" data-tip="Патерни" aria-expanded="false" aria-controls="menu-patterns"><svg class="ico" aria-hidden="true"><use href="#icon-right"/></svg></button></div>
 <div class="tool-group" data-group="positions"><button id="pick-positions" class="icon-btn" aria-label="Довга позиція · LONG" data-tip="Довга позиція · LONG" ><svg class="ico" aria-hidden="true"><use href="#icon-long"/></svg></button><button id="more-positions" class="icon-btn" aria-label="Прогнозування та вимірювання" data-tip="Прогнозування та вимірювання" aria-expanded="false" aria-controls="menu-positions"><svg class="ico" aria-hidden="true"><use href="#icon-right"/></svg></button></div>
 <div class="tool-group" data-group="shapes"><button id="pick-shapes" class="icon-btn" aria-label="Пензель" data-tip="Пензель" ><svg class="ico" aria-hidden="true"><use href="#icon-brush"/></svg></button><button id="more-shapes" class="icon-btn" aria-label="Геометричні фігури" data-tip="Геометричні фігури" aria-expanded="false" aria-controls="menu-shapes"><svg class="ico" aria-hidden="true"><use href="#icon-right"/></svg></button></div>
 <div class="tool-group" data-group="text"><button id="pick-text" class="icon-btn" aria-label="Текст" data-tip="Текст" ><svg class="ico" aria-hidden="true"><use href="#icon-text"/></svg></button><button id="more-text" class="icon-btn" aria-label="Текст і примітки" data-tip="Текст і примітки" aria-expanded="false" aria-controls="menu-text"><svg class="ico" aria-hidden="true"><use href="#icon-right"/></svg></button></div>
@@ -531,11 +534,11 @@ header .header-right{flex:none;margin-left:auto;gap:6px}
 <div class="tool-group" data-group="visibility"><button id="pick-visibility" class="icon-btn" aria-label="Приховати все" data-tip="Приховати все" ><svg class="ico" aria-hidden="true"><use href="#icon-eye"/></svg></button><button id="more-visibility" class="icon-btn" aria-label="Видимість" data-tip="Видимість" aria-expanded="false" aria-controls="menu-visibility"><svg class="ico" aria-hidden="true"><use href="#icon-right"/></svg></button></div>
 <hr>
 <div class="tool-group" data-group="remove"><button id="pick-remove" class="icon-btn" aria-label="Видалення" data-tip="Видалення" ><svg class="ico" aria-hidden="true"><use href="#icon-trash"/></svg></button><button id="more-remove" class="icon-btn" aria-label="Видалення" data-tip="Видалення" aria-expanded="false" aria-controls="menu-remove"><svg class="ico" aria-hidden="true"><use href="#icon-right"/></svg></button></div>
-<hr><div class="tool-group indicator-group"><button id="swing-pivot-primary" class="icon-btn" aria-label="Pivot High/Low + %" data-tip="Pivot High/Low + %" aria-pressed="false"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M3 17l5-12 5 14 5-11 3 7M8 2v3m5 14v3"/></svg></button><button id="more-indicators" class="icon-btn" aria-label="Індикатори" data-tip="Індикатори" aria-expanded="false" aria-controls="menu-indicators"><svg class="ico" aria-hidden="true"><use href="#icon-right"/></svg></button></div><button type="button" id="chart-appearance" class="icon-btn" data-settings="appearance" aria-label="Вигляд графіка" data-tip="Вигляд графіка"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M3 19h18M6 3v13m6-9v10m6-14v13M4 6h4v6H4zm6 4h4v4h-4zm6-4h4v6h-4z"/></svg></button></div><div class="rail-foot"><button id="favorites" class="icon-btn" aria-label="Обрані інструменти" data-tip="Обрані інструменти" ><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button><button id="collapse-tools" class="icon-btn" aria-label="Сховати інструменти" data-tip="Сховати інструменти" ><svg class="ico" aria-hidden="true"><use href="#icon-left"/></svg></button></div></aside>
+<hr><div class="tool-group indicator-group"><button id="pivot-toggle" class="icon-btn" aria-label="Pivot Low" data-tip="Pivot Low" aria-pressed="false"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M3 4l5 10 5-7 4 5 4-6M8 17h13"/></svg></button><button id="more-indicators" class="icon-btn" aria-label="Індикатори" data-tip="Індикатори" aria-expanded="false" aria-controls="menu-indicators"><svg class="ico" aria-hidden="true"><use href="#icon-right"/></svg></button></div><button type="button" id="chart-appearance" class="icon-btn" data-settings="appearance" aria-label="Вигляд графіка" data-tip="Вигляд графіка"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M3 19h18M6 3v13m6-9v10m6-14v13M4 6h4v6H4zm6 4h4v4h-4zm6-4h4v6h-4z"/></svg></button></div><div class="rail-foot"><button id="favorites" class="icon-btn" aria-label="Обрані інструменти" data-tip="Обрані інструменти" ><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button><button id="collapse-tools" class="icon-btn" aria-label="Сховати інструменти" data-tip="Сховати інструменти" ><svg class="ico" aria-hidden="true"><use href="#icon-left"/></svg></button></div></aside>
 <main>
 <div id="replay-controls" hidden aria-label="Симулятор ринку"><span id="replay-label">Симулятор ринку</span><div id="replay-picker" hidden><span>Клацніть стартову свічку або виберіть дату (Київ):</span><input id="replay-date" type="datetime-local" aria-label="Стартова дата (Київ)"><button id="replay-start" type="button" class="primary">Почати</button><button id="replay-cancel" type="button">Скасувати</button></div><div id="replay-playing" hidden><button id="replay-play" type="button" class="primary">▶ Пуск</button><button id="replay-step" type="button" title="Відкрити одну наступну свічку">Крок +1</button><button id="replay-ten" type="button" title="Відкрити десять наступних свічок">+10</button><label for="replay-speed">Швидкість</label><select id="replay-speed" aria-label="Свічок за секунду"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option></select><button id="replay-exit" type="button">Вийти</button></div><span id="replay-status" role="status"></span></div><div class="chart-area"><div class="chart-info"><span id="ohlc">Завантаження свічок…</span><span id="source" hidden>Кеш</span><span id="history-status" role="status"></span></div><button id="show-tools" class="icon-btn" aria-label="Показати інструменти" data-tip="Показати інструменти" hidden><svg class="ico" aria-hidden="true"><use href="#icon-right"/></svg></button><button id="show-right" class="icon-btn" aria-label="Показати праву панель" data-tip="Показати праву панель" aria-controls="right-rail" aria-expanded="false" hidden><svg class="ico" aria-hidden="true"><use href="#icon-left"/></svg></button><div id="quick-tools" hidden></div><canvas id="chart" tabindex="0" aria-label="Свічковий графік. Виберіть інструмент, потім поставте точки мишею."></canvas><div id="chart-text-editor" class="chart-text-editor" hidden><textarea id="chart-text-input" rows="2" maxlength="2000" aria-label="Редагувати текст на графіку" spellcheck="false"></textarea><div class="inline-text-actions"><span>Ctrl+Enter · Esc</span><button id="chart-text-save" type="button" title="Зберегти текст · Ctrl+Enter" aria-label="Зберегти текст">✓</button><button id="chart-text-cancel" type="button" title="Скасувати редагування · Esc" aria-label="Скасувати редагування">✕</button></div></div><div id="empty-chart" hidden><div id="empty-message">Завантаження…</div><button id="load-first">Завантажити з OKX</button> <button class="primary" id="empty-import">Імпорт даних</button></div><span id="tool-hint"></span></div>
-<section class="tester"><div class="section-head"><div><h2><span id="result-title" style="font-size:inherit;color:inherit;font-weight:inherit;margin:0">Результати ручної стратегії</span> <span id="trade-count">0 угод</span></h2><div class="strategy-filter"><strong id="result-symbol"></strong>
-<select id="result-scope" aria-label="Таймфрейми для розрахунку"><option value="coin">Усі таймфрейми</option><option value="chart" id="current-scope">Поточний графік</option></select></div></div><div><button id="csv" disabled>CSV ↓</button><button id="recalc" class="primary">Перерахувати</button></div></div><div id="stats" class="stats"></div><div class="curve-grid"><div class="curve-box"><div class="graph-title"><strong id="standard-title">Позиція 100 USDT</strong><span>Дохід, USD</span></div><canvas id="curve"></canvas><div class="axis-caption">Кількість закритих угод</div></div><div class="curve-box"><div class="graph-title"><strong>Позиція завжди 100 USDT</strong><span>Дохід, USD</span></div><canvas id="curve100"></canvas><div class="axis-caption">Кількість закритих угод</div></div></div><div class="table-wrap"><table><thead><tr><th>№ / Напрям</th><th>Інтервал</th><th>Вхід (Київ)</th><th>Ціна входу</th><th>Stop Loss</th><th>Take Profit</th><th>Вихід (Київ)</th><th>Стан</th><th>P&L, USD</th><th>При 100 USDT</th></tr></thead><tbody id="trades"></tbody></table></div><p class="model-note">Малюнки й угоди монети видно на всіх таймфреймах. Для кожної угоди враховуються свічки й зустрічні входи з її початкового інтервалу. Вхід — лімітна заявка з початку вибраної свічки. OHLC не показує порядок цін усередині свічки: за замовчуванням стоп має пріоритет. Funding і округлення до лоту не враховано. Long2 / Short2 — без SL і TP, закриття за наступним фактичним зустрічним входом. Угоди одного напряму можуть перекриватися. Ліміт капіталу не застосовується. Просадка — за закритими угодами.</p></section>
+<section class="tester" id="strategy-results"><div class="section-head"><div><h2><span id="result-title" style="font-size:inherit;color:inherit;font-weight:inherit;margin:0">Результати ручної стратегії</span> <span id="trade-count">0 угод</span></h2><div class="strategy-filter"><strong id="result-symbol"></strong>
+<select id="result-scope" aria-label="Таймфрейми для розрахунку"><option value="coin">Усі таймфрейми</option><option value="chart" id="current-scope">Поточний графік</option></select></div></div><div class="form-actions"><div id="result-actions"><button id="csv" disabled>CSV ↓</button><button id="recalc" class="primary">Перерахувати</button></div><button id="toggle-results" type="button" aria-expanded="true" aria-controls="result-body">Згорнути ▴</button></div></div><div id="result-body"><div id="stats" class="stats"></div><div class="curve-grid"><div class="curve-box"><div class="graph-title"><strong id="standard-title">Позиція 100 USDT</strong><span>Дохід, USD</span></div><canvas id="curve"></canvas><div class="axis-caption">Кількість закритих угод</div></div><div class="curve-box"><div class="graph-title"><strong>Позиція завжди 100 USDT</strong><span>Дохід, USD</span></div><canvas id="curve100"></canvas><div class="axis-caption">Кількість закритих угод</div></div></div><div class="table-wrap"><table><thead><tr><th>№ / Напрям</th><th>Інтервал</th><th>Вхід (Київ)</th><th>Ціна входу</th><th>Stop Loss</th><th>Take Profit</th><th>Вихід (Київ)</th><th>Стан</th><th>P&L, USD</th><th>При 100 USDT</th></tr></thead><tbody id="trades"></tbody></table></div><p class="model-note">Малюнки й угоди монети видно на всіх таймфреймах. Для кожної угоди враховуються свічки й зустрічні входи з її початкового інтервалу. Вхід — лімітна заявка з початку вибраної свічки. OHLC не показує порядок цін усередині свічки: за замовчуванням стоп має пріоритет. Funding і округлення до лоту не враховано. Long2 / Short2 — без SL і TP, закриття за наступним фактичним зустрічним входом. Угоди одного напряму можуть перекриватися. Ліміт капіталу не застосовується. Просадка — за закритими угодами.</p></div></section>
 </main>
 <aside class="right-panel" aria-label="Бічна панель" hidden>
 <div id="splitter" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Ширина панелі"></div>
@@ -623,11 +626,6 @@ header .header-right{flex:none;margin-left:auto;gap:6px}
 <div class="option"><button data-tool="fib2" data-name="Рівні Fibonacci B"><svg class="ico" aria-hidden="true"><use href="#icon-fib2"/></svg><span>Рівні Fibonacci B</span><kbd>G</kbd></button><button type="button" class="icon-btn tool-gear" data-settings="fib2" aria-label="Налаштування: Рівні Fibonacci B" data-tip="Налаштування: Рівні Fibonacci B"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg></button><button id="pin-fib2" class="icon-btn" aria-label="Додати до обраного" data-tip="Додати до обраного" data-pin="fib2"><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button></div>
 <div class="option"><button data-tool="fib3" data-name="Fibonacci 0.5"><svg class="ico" aria-hidden="true"><use href="#icon-fib3"/></svg><span>Fibonacci 0.5</span><kbd></kbd></button><button type="button" class="icon-btn tool-gear" data-settings="fib3" aria-label="Налаштування: Fibonacci 0.5" data-tip="Налаштування: Fibonacci 0.5"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg></button><button id="pin-fib3" class="icon-btn" aria-label="Додати до обраного" data-tip="Додати до обраного" data-pin="fib3"><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button></div>
 </section>
-<section hidden class="flyout patterns" id="menu-patterns" aria-label="Патерни">
-<h3>Патерни</h3>
-<div class="option"><button data-tool="xabcd" data-name="Патерн XABCD"><svg class="ico" aria-hidden="true"><use href="#icon-xabcd"/></svg><span>Патерн XABCD</span><kbd></kbd></button><button type="button" class="icon-btn tool-gear" data-settings="xabcd" aria-label="Налаштування: Патерн XABCD" data-tip="Налаштування: Патерн XABCD"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg></button><button id="pin-xabcd" class="icon-btn" aria-label="Додати до обраного" data-tip="Додати до обраного" data-pin="xabcd"><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button></div>
-<div class="option"><button data-tool="abcd" data-name="Патерн ABCD"><svg class="ico" aria-hidden="true"><use href="#icon-abcd"/></svg><span>Патерн ABCD</span><kbd></kbd></button><button type="button" class="icon-btn tool-gear" data-settings="abcd" aria-label="Налаштування: Патерн ABCD" data-tip="Налаштування: Патерн ABCD"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg></button><button id="pin-abcd" class="icon-btn" aria-label="Додати до обраного" data-tip="Додати до обраного" data-pin="abcd"><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button></div>
-</section>
 <section hidden class="flyout positions" id="menu-positions" aria-label="Прогнозування та вимірювання">
 <h3>Прогнозування та вимірювання</h3>
 <div class="option"><button data-tool="long" data-name="Довга позиція · LONG"><svg class="ico" aria-hidden="true"><use href="#icon-long"/></svg><span>Довга позиція · LONG</span><kbd>L</kbd></button><button type="button" class="icon-btn tool-gear" data-settings="long" aria-label="Налаштування: Довга позиція · LONG" data-tip="Налаштування: Довга позиція · LONG"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg></button><button id="pin-long" class="icon-btn" aria-label="Додати до обраного" data-tip="Додати до обраного" data-pin="long"><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button></div>
@@ -638,7 +636,8 @@ header .header-right{flex:none;margin-left:auto;gap:6px}
 <section hidden class="flyout shapes" id="menu-shapes" aria-label="Геометричні фігури">
 <h3>Геометричні фігури</h3>
 <div class="option"><button data-tool="brush" data-name="Пензель"><svg class="ico" aria-hidden="true"><use href="#icon-brush"/></svg><span>Пензель</span><kbd></kbd></button><button type="button" class="icon-btn tool-gear" data-settings="brush" aria-label="Налаштування: Пензель" data-tip="Налаштування: Пензель"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg></button><button id="pin-brush" class="icon-btn" aria-label="Додати до обраного" data-tip="Додати до обраного" data-pin="brush"><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button></div>
-<div class="option"><button data-tool="rectangle" data-name="Прямокутник"><svg class="ico" aria-hidden="true"><use href="#icon-rectangle"/></svg><span>Прямокутник</span><kbd></kbd></button><button type="button" class="icon-btn tool-gear" data-settings="rectangle" aria-label="Налаштування: Прямокутник" data-tip="Налаштування: Прямокутник"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg></button><button id="pin-rectangle" class="icon-btn" aria-label="Додати до обраного" data-tip="Додати до обраного" data-pin="rectangle"><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button></div>
+<div class="option"><button data-tool="rectangle" data-name="Прямокутник 1 · зелений"><svg class="ico" aria-hidden="true"><use href="#icon-rectangle"/></svg><span>Прямокутник 1 · зелений</span><kbd></kbd></button><button type="button" class="icon-btn tool-gear" data-settings="rectangle" aria-label="Налаштування: Прямокутник 1 · зелений" data-tip="Налаштування: Прямокутник 1 · зелений"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg></button><button id="pin-rectangle" class="icon-btn" aria-label="Додати до обраного" data-tip="Додати до обраного" data-pin="rectangle"><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button></div>
+<div class="option"><button data-tool="rectangle2" data-name="Прямокутник 2 · червоний"><svg class="ico" aria-hidden="true"><use href="#icon-rectangle2"/></svg><span>Прямокутник 2 · червоний</span><kbd></kbd></button><button type="button" class="icon-btn tool-gear" data-settings="rectangle2" aria-label="Налаштування: Прямокутник 2 · червоний" data-tip="Налаштування: Прямокутник 2 · червоний"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg></button><button id="pin-rectangle2" class="icon-btn" aria-label="Додати до обраного" data-tip="Додати до обраного" data-pin="rectangle2"><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button></div>
 <div class="option"><button data-tool="ellipse" data-name="Еліпс"><svg class="ico" aria-hidden="true"><use href="#icon-ellipse"/></svg><span>Еліпс</span><kbd></kbd></button><button type="button" class="icon-btn tool-gear" data-settings="ellipse" aria-label="Налаштування: Еліпс" data-tip="Налаштування: Еліпс"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg></button><button id="pin-ellipse" class="icon-btn" aria-label="Додати до обраного" data-tip="Додати до обраного" data-pin="ellipse"><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button></div>
 <div class="option"><button data-tool="arrow" data-name="Стрілка"><svg class="ico" aria-hidden="true"><use href="#icon-arrow"/></svg><span>Стрілка</span><kbd></kbd></button><button type="button" class="icon-btn tool-gear" data-settings="arrow" aria-label="Налаштування: Стрілка" data-tip="Налаштування: Стрілка"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg></button><button id="pin-arrow" class="icon-btn" aria-label="Додати до обраного" data-tip="Додати до обраного" data-pin="arrow"><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button></div>
 </section>
@@ -688,7 +687,7 @@ header .header-right{flex:none;margin-left:auto;gap:6px}
 <div class="option"><button id="delete" data-name="Видалити вибране"><svg class="ico" aria-hidden="true"><use href="#icon-trash"/></svg><span>Видалити вибране</span><kbd>Del</kbd></button></div>
 <div class="option"><button id="clear-chart" data-name="Очистити всі таймфрейми"><svg class="ico" aria-hidden="true"><use href="#icon-trash"/></svg><span>Очистити всі таймфрейми</span><kbd></kbd></button></div>
 </section>
-<section hidden class="flyout" id="menu-indicators" aria-label="Індикатори"><h3>Індикатори</h3><div class="option"><button id="swing-pivot-toggle" aria-pressed="false"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M3 17l5-12 5 14 5-11 3 7M8 2v3m5 14v3"/></svg><span>Pivot High/Low + %</span><kbd id="swing-pivot-status"></kbd></button><button type="button" class="icon-btn tool-gear" data-settings="swing-pivot" aria-label="Налаштування: Pivot High/Low + %" data-tip="Налаштування: Pivot High/Low + %"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg></button></div></section>
+<section hidden class="flyout" id="menu-indicators" aria-label="Індикатори"><h3>Індикатори</h3><div class="option"><button id="pivot-menu-toggle" aria-pressed="false"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M3 4l5 10 5-7 4 5 4-6M8 17h13"/></svg><span>Pivot Low</span><kbd id="pivot-menu-status"></kbd></button><button type="button" class="icon-btn tool-gear" data-settings="pivot" aria-label="Налаштування: Pivot Low" data-tip="Налаштування: Pivot Low"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg></button></div></section>
 <dialog id="tool-settings-dialog" aria-labelledby="tool-settings-title"><div class="panel-title"><h2 id="tool-settings-title">Налаштування</h2><button type="button" id="close-tool-settings" class="icon-btn" aria-label="Закрити"><svg class="ico" aria-hidden="true"><use href="#icon-close"/></svg></button></div><div class="sheet modal-body"><section id="modal-fib" class="modal-section" hidden><div class="fib-group" id="modal-fib1"><label>Fib A · рівні<input id="fib1-levels" value="0, 0.236, 0.382, 0.5, 0.618, 0.786, 1"></label>
 <div class="two"><label>Колір ліній<input type="color" id="fib1-color" value="#64a5ff"></label>
 <label>Базовий фон<input type="color" id="fib1-bg" value="#64a5ff"></label></div>
@@ -699,15 +698,12 @@ header .header-right{flex:none;margin-left:auto;gap:6px}
 <label>Базовий фон<input type="color" id="fib2-bg" value="#bc91ff"></label></div>
 <div class="fib-bands" id="fib2-bands"></div>
 <label class="opacity-row">Непрозорість усіх смуг <output for="fib2-opacity" id="fib2-percent">10%</output>
-<input type="range" id="fib2-opacity" min="0" max="100" value="10"></label></div><button id="fib-save">Зберегти</button><p class="small-note">Параметри для нових об’єктів. Наявний Fib редагується у властивостях.</p></section>
-<section id="modal-swing-pivot" class="modal-section" hidden>
-<label>Свічок ліворуч<input id="swing-pivot-left" type="number" min="1" max="100" step="1" value="21"></label>
-<label>Свічок праворуч<input id="swing-pivot-right" type="number" min="1" max="100" step="1" value="12"></label>
-<label>Мінімальний рух ціни, %<input id="swing-pivot-move" type="number" min="0" max="1000" step="0.01" value="4"></label>
-<div class="two"><label>Колір максимумів<input id="swing-pivot-highColor" type="color" value="#ef5350"></label><label>Колір мінімумів<input id="swing-pivot-lowColor" type="color" value="#26a69a"></label></div>
-<label>Відображення<select id="swing-pivot-style"><option value="lines">Вертикальні лінії та маркери</option><option value="markers">Тільки маркери</option><option value="vertical">Тільки вертикальні лінії</option><option value="zones">Тільки зони</option></select></label>
-<p class="small-note">Pivot High / Low: екстремум серед заданої кількості свічок. Фільтр — максимальна амплітуда від півота до протилежного екстремуму ліворуч або праворуч, у % від ціни півота. Підтвердження тільки після закриття всіх правих свічок. Маркер відображається на свічці півота, а не підтвердження.</p><p class="small-note">Зони: найнижчий Low і найвищий High серед півотної та двох сусідніх свічок. Зони тягнуться вправо від лівої свічки. Відображаються лише остання зона повністю вище ціни (червона) та остання повністю нижче ціни (зелена). Зони, що містять поточну ціну, не враховуються.</p>
-</section><section id="modal-appearance" class="modal-section" hidden>
+<input type="range" id="fib2-opacity" min="0" max="100" value="10"></label></div><button id="fib-save">Зберегти</button><p class="small-note">Параметри для нових об’єктів. Наявний Fib редагується у властивостях.</p></section><section id="modal-pivot" class="modal-section" hidden>
+<label>Свічок ліворуч<input id="pivot-left" type="number" min="1" max="100" step="1" value="3"></label>
+<label>Свічок праворуч<input id="pivot-right" type="number" min="1" max="100" step="1" value="3"></label>
+<label>Відступ від Low, %<input id="pivot-offset" type="number" min="0" max="99" step="0.01" value="0.33"></label>
+<div class="two"><label>Колір променя<input id="pivot-color" type="color" value="#e89b35"></label><label>Товщина<input id="pivot-width" type="number" min="0.5" max="5" step="0.05" value="1.15"></label></div>
+<p class="small-note">Один горизонтальний промінь: Low × (1 − відступ / 100). Зупиняється при першому торканні наступною свічкою, включно з тінями. Півоти підтверджуються заданою кількістю закритих свічок праворуч.</p></section><section id="modal-appearance" class="modal-section" hidden>
 <label>Тема інтерфейсу<select id="theme"><option value="dark">Темна</option><option value="light">Світла</option></select></label>
 <label>Стиль свічкового графіка<select id="chart-style"><option value="classic">1. Класичний темний</option><option value="black">2. Чорний OLED</option><option value="midnight">3. Опівнічний синій</option><option value="graphite">4. Графіт</option><option value="violet">5. Фіолетовий</option><option value="forest">6. Лісовий</option><option value="light">7. Класичний світлий</option><option value="paper">8. Пісочний</option><option value="ice">9. Крижаний</option><option value="mono">10. Монохромний</option></select></label>
 <div id="chart-style-preview" aria-label="Попередній перегляд кольорів" class="chart-style-preview"><span class="style-candle up"></span><span class="style-candle down"></span><span class="style-candle up tall"></span><span class="style-candle down short"></span><span class="style-candle up tall"></span></div><p class="small-note">Фон, свічки, сітка й цінова шкала. Стиль зберігається автоматично.</p>
@@ -1522,7 +1518,7 @@ function checkedSettings(raw){
 }
 function checkedDrawingColors(raw){
   const safe={};
-  for(const type of ['brush','rectangle','ellipse','arrow','xabcd','abcd','horizontal','ray','vertical','trend','fib3','text','note','sticker']){
+  for(const type of ['brush','rectangle','rectangle2','ellipse','arrow','xabcd','abcd','horizontal','ray','vertical','trend','fib3','text','note','sticker']){
     const color=raw?.[type];if(typeof color==='string'&&/^#[0-9a-f]{6}$/i.test(color))safe[type]=color;
   }
   return safe;
@@ -1544,8 +1540,8 @@ function checkedRanking(raw){
 function checkedExtras(raw={}){
   const out={};
   for(const [k,v] of Object.entries(raw)){
-    if(k==='swing-pivot-on'&&typeof v==='boolean')out[k]=v;
-    if(k==='swing-pivot-config'&&v&&typeof v==='object')out[k]=checkedSwingPivotConfig(v);
+    if(k==='pivot-low-on'&&typeof v==='boolean')out[k]=v;
+    if(k==='pivot-low-config'&&v&&typeof v==='object'){const cfg={};for(const key of ['left','right'])if(Number.isInteger(v[key])&&v[key]>=1&&v[key]<=100)cfg[key]=v[key];if(Number.isFinite(v.offset)&&v.offset>=0&&v.offset<=99)cfg.offset=v.offset;if(/^#[0-9a-f]{6}$/i.test(v.color))cfg.color=v.color;if(Number.isFinite(v.width)&&v.width>=.5&&v.width<=5)cfg.width=v.width;out[k]=cfg;}
     if((k==='okx-note-general'||/^okx-note-[A-Z0-9]{1,24}-USDT-SWAP$/.test(k))&&typeof v==='string')out[k]=v.slice(0,10000);
     if(k==='okx-symbols'&&Array.isArray(v))out[k]=v.filter(s=>typeof s==='string'&&/^[A-Z0-9]{1,24}-USDT-SWAP$/.test(s));
     if(k==='okx-alerts'&&Array.isArray(v))out[k]=v.filter(a=>a&&typeof a.symbol==='string'&&/^[A-Z0-9]{1,24}-USDT-SWAP$/.test(a.symbol)&&
@@ -1824,7 +1820,7 @@ class ManualChart {
   anchor(x,y,type=this.itemType()){const snap=this.snapCandidate(x,y,type);return snap?{time:snap.time,price:snap.price}:this.point(x,y)}
   itemType(tool=this.tool){if(['sticker','note'].includes(tool))return 'text';return ['long2','long-no-take'].includes(tool)?'long':['short2','short-no-take'].includes(tool)?'short':tool}
   pointCount(tool=this.tool){const type=this.itemType(tool);if(type==='xabcd')return 5;if(type==='abcd')return 4;return ['horizontal','ray','vertical','text'].includes(type)?1:['long','short'].includes(type)?(this.hooks.defaults?.(tool)?.noStop?1:this.hooks.defaults?.(tool)?.noTake?2:3):2}
-  hint(){const names={cursor:'',horizontal:'Клацніть на потрібному рівні ціни',ray:'Клацніть початкову точку горизонтального променя',vertical:'Клацніть на потрібній свічці',trend:'Вкажіть початок і кінець трендової лінії',text:'Текст: клацніть на графіку, потім введіть напис у властивостях',fib1:'Fib A: вкажіть дві опорні точки',fib2:'Fib B: вкажіть дві опорні точки',fib3:'Fib 0.5: вкажіть дві опорні точки',long:['LONG: вкажіть точку входу','LONG: вкажіть стоп нижче входу','LONG: вкажіть тейк вище входу'],short:['SHORT: вкажіть точку входу','SHORT: вкажіть стоп вище входу','SHORT: вкажіть тейк нижче входу']};const type=this.itemType();if(['long','short'].includes(type)&&this.hooks.defaults?.(this.tool)?.noTake)names[type]=[type.toUpperCase()+' без TP: вкажіть точку входу',type.toUpperCase()+' без TP: вкажіть стоп — завершення угоди'];if(['long','short'].includes(type)&&this.hooks.defaults?.(this.tool)?.noStop)names[type]=[type.toUpperCase()+'2: вкажіть точку входу — без SL та TP'];Object.assign(names,{brush:'Утримуйте кнопку миші, щоб малювати',rectangle:'Вкажіть протилежні кути прямокутника',ellipse:'Вкажіть два кути області еліпса',arrow:'Вкажіть початок і кінець стрілки',
+  hint(){const names={cursor:'',horizontal:'Клацніть на потрібному рівні ціни',ray:'Клацніть початкову точку горизонтального променя',vertical:'Клацніть на потрібній свічці',trend:'Вкажіть початок і кінець трендової лінії',text:'Текст: клацніть на графіку, потім введіть напис у властивостях',fib1:'Fib A: вкажіть дві опорні точки',fib2:'Fib B: вкажіть дві опорні точки',fib3:'Fib 0.5: вкажіть дві опорні точки',long:['LONG: вкажіть точку входу','LONG: вкажіть стоп нижче входу','LONG: вкажіть тейк вище входу'],short:['SHORT: вкажіть точку входу','SHORT: вкажіть стоп вище входу','SHORT: вкажіть тейк нижче входу']};const type=this.itemType();if(['long','short'].includes(type)&&this.hooks.defaults?.(this.tool)?.noTake)names[type]=[type.toUpperCase()+' без TP: вкажіть точку входу',type.toUpperCase()+' без TP: вкажіть стоп — завершення угоди'];if(['long','short'].includes(type)&&this.hooks.defaults?.(this.tool)?.noStop)names[type]=[type.toUpperCase()+'2: вкажіть точку входу — без SL та TP'];Object.assign(names,{brush:'Утримуйте кнопку миші, щоб малювати',rectangle:'Вкажіть протилежні кути прямокутника',rectangle2:'Вкажіть протилежні кути прямокутника',ellipse:'Вкажіть два кути області еліпса',arrow:'Вкажіть початок і кінець стрілки',
     abcd:'ABCD · точка '+(this.pending.length+1)+' з 4',xabcd:'XABCD · точка '+(this.pending.length+1)+' з 5',
     zoom:'Виділіть ділянку графіка мишею',measure:'Перетягніть лінійку між двома точками',text:'Клацніть на графіку та введіть текст'});
     let h=this.tool==='sticker'?'Клацніть, щоб розмістити піктограму':this.tool==='cursor'&&this.cursorMode==='eraser'?'Клацніть об’єкт, щоб видалити його':names[type];const mode=this.effectiveMagnet();this.hooks.onHint?.(h?(Array.isArray(h)?h[Math.min(2,this.pending.length)]:h)+(mode==='off'?'':' · Магніт: '+(mode==='weak'?'легкий':'сильний')):'')}
@@ -1906,9 +1902,9 @@ class ManualChart {
         this.text(o.type[i].toUpperCase(),p[i].x,p[i].y-9,col,'center','bold 12px sans-serif');
       }
     }
-    if(['rectangle','ellipse'].includes(o.type)&&b){
+    if(['rectangle','rectangle2','ellipse'].includes(o.type)&&b){
       c.beginPath();c.lineWidth=selected?2:1.2;c.strokeStyle=col;c.fillStyle=col+'22';
-      if(o.type==='rectangle')c.rect(a.x,a.y,b.x-a.x,b.y-a.y);
+      if(o.type!=='ellipse')c.rect(a.x,a.y,b.x-a.x,b.y-a.y);
       else c.ellipse((a.x+b.x)/2,(a.y+b.y)/2,Math.abs(b.x-a.x)/2,Math.abs(b.y-a.y)/2,0,0,Math.PI*2);
       c.fill();c.stroke();
     }
@@ -1956,7 +1952,7 @@ class ManualChart {
         }
       }
     }
-    if(o.type==='long'||o.type==='short'){const d=p[2];const right=this.tradeRight(o,p);const xs=a.x,xe=Math.min(this.right,right),w=xe-xs;if(b&&!o.noStop){c.fillStyle='#eb637725';c.fillRect(xs,Math.min(a.y,b.y),w,Math.abs(a.y-b.y));this.line({x:xs,y:b.y},{x:xe,y:b.y},'#eb6377',1.3);this.text('SL  '+this.number(o.points[1].price),xs+5,b.y-5,'#eb6377')}if(d){c.fillStyle='#26b99b26';c.fillRect(xs,Math.min(a.y,d.y),w,Math.abs(a.y-d.y));this.line({x:xs,y:d.y},{x:xe,y:d.y},'#26b99b',1.3);const risk=Math.abs(o.points[0].price-o.points[1].price),reward=Math.abs(o.points[2].price-o.points[0].price);this.text('TP  '+this.number(o.points[2].price)+'  ·  '+(risk?reward/risk:0).toFixed(2)+'R',xs+5,d.y-6,'#26b99b')}
+    if(o.type==='long'||o.type==='short'){const d=p[2];const right=this.tradeRight(o,p);const xs=a.x,xe=Math.min(this.right,right),w=xe-xs;if(b&&!o.noStop){c.fillStyle='#eb637725';c.fillRect(xs,Math.min(a.y,b.y),w,Math.abs(a.y-b.y));this.line({x:xs,y:b.y},{x:xe,y:b.y},'#eb6377',1.3);this.text('SL  '+this.number(o.points[1].price)+'  ('+tradePercent(o.type,o.points[0].price,o.points[1].price)+')',xs+5,b.y-5,'#eb6377')}if(d){c.fillStyle='#26b99b26';c.fillRect(xs,Math.min(a.y,d.y),w,Math.abs(a.y-d.y));this.line({x:xs,y:d.y},{x:xe,y:d.y},'#26b99b',1.3);const risk=Math.abs(o.points[0].price-o.points[1].price),reward=Math.abs(o.points[2].price-o.points[0].price);this.text('TP  '+this.number(o.points[2].price)+'  ('+tradePercent(o.type,o.points[0].price,o.points[2].price)+')  ·  '+(risk?reward/risk:0).toFixed(2)+'R',xs+5,d.y-6,'#26b99b')}
       this.line({x:xs,y:a.y},{x:xe,y:a.y},'#a9bbd8',1.3);this.text(o.type.toUpperCase()+(o.noStop?'2':'')+'  '+this.number(o.points[0].price)+(o.originBar&&o.originBar!==this.hooks.bar?.()?' · '+barLabel(o.originBar):''),xs+5,a.y-5,this.light?'#30354a':'#d3e0f4');if(o.noTake)this.text(o.noStop?'БЕЗ SL / TP · до зустрічної':'БЕЗ TP · до зустрічної',xs+5,a.y+29,'#98a9c6');if(o.result){const r=o.result;const labels={closed:(r.pnl>=0?'+':'')+r.pnl.toFixed(2)+' USD',open:'ВІДКРИТА',pending:'ОЧІКУЄ',incomplete:'НЕПОВНІ ДАНІ'};this.text(labels[r.status]||r.status,xs+5,a.y+14,r.status==='closed'?(r.pnl>=0?'#26b99b':'#eb6377'):'#98a9c6');if(r.exit_time){const ex=this.xIndex(this.indexTime(r.exit_time)),ey=this.y(r.exit);this.line({x:ex-5,y:ey-5},{x:ex+5,y:ey+5},'#f5d595',2);this.line({x:ex-5,y:ey+5},{x:ex+5,y:ey-5},'#f5d595',2)}}
     }
     if(selected)for(const pt of p){c.beginPath();c.arc(pt.x,pt.y,4,0,Math.PI*2);c.fillStyle='#111923';c.fill();c.strokeStyle='#c1d7ff';c.lineWidth=1.5;c.stroke()}
@@ -2003,10 +1999,10 @@ class ManualChart {
     this.hooks.onZoom?.(!!this.zoomHistory.length);this.setTool('cursor');
   }
   hit(pt){for(const o of [...this.items].reverse()){if(this.isHidden(o))continue;const p=o.points.map(x=>this.xy(x));if(o.id===this.selected&&o.type!=='brush'){for(let i=0;i<p.length;i++)if(Math.hypot(pt.x-p[i].x,pt.y-p[i].y)<10)return {id:o.id,handle:i}}
-    let hit=false;if(o.type==='text'){const box=this.textLayout(o);hit=pt.x>=p[0].x-5&&pt.x<=p[0].x+box.width+5&&pt.y>=p[0].y-5&&pt.y<=p[0].y+box.height+5}else if(o.type==='horizontal')hit=Math.abs(pt.y-p[0].y)<6;else if(o.type==='ray')hit=pt.x>=p[0].x-6&&pt.x<=this.right&&Math.abs(pt.y-p[0].y)<6;else if(o.type==='vertical')hit=Math.abs(pt.x-p[0].x)<6;else if(['rectangle','ellipse'].includes(o.type)&&p[1]){
+    let hit=false;if(o.type==='text'){const box=this.textLayout(o);hit=pt.x>=p[0].x-5&&pt.x<=p[0].x+box.width+5&&pt.y>=p[0].y-5&&pt.y<=p[0].y+box.height+5}else if(o.type==='horizontal')hit=Math.abs(pt.y-p[0].y)<6;else if(o.type==='ray')hit=pt.x>=p[0].x-6&&pt.x<=this.right&&Math.abs(pt.y-p[0].y)<6;else if(o.type==='vertical')hit=Math.abs(pt.x-p[0].x)<6;else if(['rectangle','rectangle2','ellipse'].includes(o.type)&&p[1]){
       const [a,b]=p,dx=Math.abs(pt.x-(a.x+b.x)/2),dy=Math.abs(pt.y-(a.y+b.y)/2);
       const w=Math.abs(b.x-a.x)/2+5,h=Math.abs(b.y-a.y)/2+5;
-      hit=o.type==='rectangle'?dx<=w&&dy<=h:(dx/w)**2+(dy/h)**2<=1;
+      hit=o.type!=='ellipse'?dx<=w&&dy<=h:(dx/w)**2+(dy/h)**2<=1;
     }else if(['xabcd','abcd','brush'].includes(o.type))hit=p.some((v,i)=>i&&this.distance(pt,p[i-1],v)<7);
     else if(['trend','arrow'].includes(o.type)&&p[1])hit=this.distance(pt,p[0],p[1])<7;else if(o.type.startsWith('fib')&&p[1]){const x1=Math.min(p[0].x,p[1].x),x2=Math.max(p[0].x,p[1].x);hit=pt.x>=x1-5&&pt.x<=x2+5&&(o.type==='fib3'?[0.5]:(o.levels||[])).some(v=>Math.abs(pt.y-(p[0].y+(p[1].y-p[0].y)*(o.reverse?1-v:v)))<6)}else if((o.type==='long'||o.type==='short')&&p[0]){hit=pt.x>=p[0].x-5&&pt.x<=this.tradeRight(o,p)+5&&(o.noStop?Math.abs(pt.y-p[0].y)<7:pt.y>=Math.min(...p.map(v=>v.y))-6&&pt.y<=Math.max(...p.map(v=>v.y))+6)}if(hit)return {id:o.id,handle:null}}
     return null}
@@ -2102,6 +2098,7 @@ function setupPanels(){
   const label=(el,text)=>{el.dataset.tip=text;el.setAttribute('aria-label',text)};
   const buttons=all('.flyout [data-tool]');
   const toolEntry=t=>buttons.find(b=>b.dataset.tool===t);
+  pref.chosen=Object.fromEntries(Object.entries(pref.chosen||{}).filter(([group,id])=>toolEntry(id)?.closest('.flyout').id==='menu-'+group));
   let current=null,pop=null,opener=null,tooltipTimer,dirty=false;
   let sticker='🙂',quotes={},sortKey=null,sortDir=1,lastSnapshot='',lastSymbol='',lastSelection=null;
   let custom=read('okx-symbols',[]),alerts=read('okx-alerts',[]);
@@ -2312,9 +2309,9 @@ function setupPanels(){
   const indicatorMenu=$('menu-indicators'),indicatorMore=$('more-indicators');
   const showIndicators=e=>menu(indicatorMenu,indicatorMore,e.detail===0);
   indicatorMore.onclick=showIndicators;
-  $('swing-pivot-primary').oncontextmenu=e=>{e.preventDefault();if(pop!==indicatorMenu)showIndicators(e)};
-  $('swing-pivot-primary').onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();showIndicators(e)}};
-  indicatorMenu.addEventListener('click',e=>{if(e.target.closest('#swing-pivot-toggle'))dismiss()});
+  $('pivot-toggle').oncontextmenu=e=>{e.preventDefault();if(pop!==indicatorMenu)showIndicators(e)};
+  $('pivot-toggle').onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();showIndicators(e)}};
+  $('pivot-menu-toggle').onclick=()=>{$('pivot-toggle').click();dismiss()};
   function positionQuick(){
     const el=$('quick-tools');if(el.hidden)return;
     el.style.left=clamp(pref.quickX??24,0,Math.max(0,el.parentElement.clientWidth-el.offsetWidth))+'px';
@@ -2639,12 +2636,12 @@ function setupPanels(){
       const group=key.slice(6);
       key=group==='smile'?'sticker':group==='remove'?'remove':group==='magnet'?'magnet':group==='visibility'?'visibility':pref.chosen[group]||$('menu-'+group).querySelector('[data-tool]')?.dataset.tool||group;
     }
-    const names={'swing-pivot':'Pivot High/Low + %',appearance:'Вигляд графіка',magnet:'Магніт',visibility:'Видимість',remove:'Видалення',delete:'Видалення вибраного', 'clear-chart':'Очищення графіка',measure:'Лінійка',zoom:'Масштаб',stay:'Режим малювання',lock:'Блокування',sticker:'Піктограми'};
+    const names={pivot:'Pivot Low',appearance:'Вигляд графіка',magnet:'Магніт',visibility:'Видимість',remove:'Видалення',delete:'Видалення вибраного', 'clear-chart':'Очищення графіка',measure:'Лінійка',zoom:'Масштаб',stay:'Режим малювання',lock:'Блокування',sticker:'Піктограми'};
     $('tool-settings-title').textContent=names[key]||toolEntry(key)?.dataset.name||key;
-    for(const id of ['modal-fib','modal-swing-pivot','modal-appearance','modal-tool'])$(id).hidden=true;
+    for(const id of ['modal-fib','modal-pivot','modal-appearance','modal-tool'])$(id).hidden=true;
     $('modal-fib1').hidden=key!=='fib1';$('modal-fib2').hidden=key!=='fib2';
     if(key==='fib1'||key==='fib2'){fillSettings();$('modal-fib').hidden=false}
-    else if(key==='swing-pivot')$('modal-swing-pivot').hidden=false;
+    else if(key==='pivot')$('modal-pivot').hidden=false;
     else if(key==='appearance')$('modal-appearance').hidden=false;
     else{
       const host=$('modal-tool');host.hidden=false;host.replaceChildren();
@@ -2652,7 +2649,7 @@ function setupPanels(){
       const field=(label,el)=>{const l=document.createElement('label');l.textContent=label;l.append(el);host.append(l);return el};
       const check=(label,value,fn)=>{const el=document.createElement('input');el.type='checkbox';el.checked=value;const l=document.createElement('label');l.append(el,document.createTextNode(label));host.append(l);el.onchange=()=>fn(el.checked)};
       const select=(label,options,value,fn)=>{const el=document.createElement('select');for(const [v,t] of options){const opt=document.createElement('option');opt.value=v;opt.textContent=t;el.append(opt)}el.value=value;field(label,el);el.onchange=()=>fn(el.value)};
-      const colorTypes=['brush','rectangle','ellipse','arrow','xabcd','abcd','horizontal','ray','vertical','trend','fib3','text','note','sticker'];
+      const colorTypes=['brush','rectangle','rectangle2','ellipse','arrow','xabcd','abcd','horizontal','ray','vertical','trend','fib3','text','note','sticker'];
       if(colorTypes.includes(key)){
         const el=document.createElement('input');el.type='color';el.value=drawingDefaults(key).color;field('Колір нових об’єктів',el);
         el.onchange=()=>{settings.drawingColors=checkedDrawingColors({...settings.drawingColors,[key]:el.value});persistSettings()};
@@ -2700,6 +2697,7 @@ function setupPanels(){
 'use strict';
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(n,d=2)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+function tradePercent(side,entry,level){const value=(side==='short'?-1:1)*(level-entry)/entry*100;if(!Number.isFinite(value)||entry<=0)return '—';const rounded=Number(value.toFixed(2));return (rounded>0?'+':'')+rounded.toFixed(2)+'%'}
 const price=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:n<1?8:5});
 // Display Kyiv wall time, preserving UTC timestamps in storage, exchange requests and exports.
 const KYIV_ZONE=(()=>{try{new Intl.DateTimeFormat('en',{timeZone:'Europe/Kyiv'});return 'Europe/Kyiv'}catch{return 'Europe/Kiev'}})();
@@ -2723,7 +2721,7 @@ function parseKyivInput(value){
   return candidates.size?Math.min(...candidates):NaN;
 }
 let panels;
-const names={brush:'Пензель',rectangle:'Прямокутник',ellipse:'Еліпс',arrow:'Стрілка',xabcd:'Патерн XABCD',abcd:'Патерн ABCD',horizontal:'Горизонтальна лінія',ray:'Горизонтальний промінь',vertical:'Вертикальна лінія',trend:'Трендова лінія',fib1:'Fibonacci A',fib2:'Fibonacci B',fib3:'Fibonacci 0.5',long:'LONG',short:'SHORT',text:'Текст'};
+const names={brush:'Пензель',rectangle:'Прямокутник 1',rectangle2:'Прямокутник 2',ellipse:'Еліпс',arrow:'Стрілка',xabcd:'Патерн XABCD',abcd:'Патерн ABCD',horizontal:'Горизонтальна лінія',ray:'Горизонтальний промінь',vertical:'Вертикальна лінія',trend:'Трендова лінія',fib1:'Fibonacci A',fib2:'Fibonacci B',fib3:'Fibonacci 0.5',long:'LONG',short:'SHORT',text:'Текст'};
 const state={origins:new Set(),ready:false,symbol:'BTC-USDT-SWAP',bar:'1H',generation:0,revision:0,result:null,resultScope:'coin',undo:[],redo:[],saveQueue:Promise.resolve(),rank:null,cached:[],syncing:false,calcTimer:null,olderRequest:null,olderStoppedAt:null,olderRetryAt:0,inlineText:null,drawingClipboard:null,drawingPasteCount:0,drawingPasteAnchor:null};
 let settings={size:100,initial:1000,fee:5,slip:0,policy:'stop',noTake:false,magnet:'off',drawingColors:{},fib1:{levels:[0,.236,.382,.5,.618,.786,1],color:'#64a5ff',bgColor:'#64a5ff',bgOpacity:10},fib2:{levels:[0,.382,.618,1,1.272,1.618,2.618],color:'#bc91ff',bgColor:'#bc91ff',bgOpacity:10}};
 try{const saved=readLocal('okx-manual-settings-v1');if(saved)settings=checkedSettings(saved)}catch{}
@@ -2831,7 +2829,7 @@ function drawingDefaults(tool){
   if(type==='text')return {color:color??(chart.light?'#282c38':'#d3e0f4'),text:tool==='sticker'?panels.sticker:tool==='note'?'Нотатка':'Текст',fontSize:settings.toolFonts?.[tool]??(tool==='sticker'?26:16)};
   if(tool==='fib3')return {levels:[0.5],color:color??'#64a5ff',extend:false,reverse:false,bgOpacity:0};
   if(tool==='fib1'||tool==='fib2')return {...structuredClone(settings[tool]),extend:false,reverse:false};
-  return {color:color??'#4686f7',...(['long','short','long2','short2','long-no-take','short-no-take'].includes(tool)?{noTake:tool.endsWith('-no-take')||tool.endsWith('2'),noStop:tool.endsWith('2')}:{})};
+  return {color:color??(tool==='rectangle'?'#26a69a':tool==='rectangle2'?'#f05a68':'#4686f7'),...(['long','short','long2','short2','long-no-take','short-no-take'].includes(tool)?{noTake:tool.endsWith('-no-take')||tool.endsWith('2'),noStop:tool.endsWith('2')}:{})};
 }
 function rememberDrawingColors(original,candidate){
   const type=candidate.type;
@@ -3155,7 +3153,7 @@ function properties(id){
     html+='<p class="small-note">Таймфрейм угоди · '+barLabel(o.originBar||state.bar)+'</p>';
     const entry=o.points[0].price,stop=o.points[1]?.price??entry*(o.type==='long'?.98:1.02),risk=Math.abs(entry-stop);
     const take=o.points[2]?.price??(o.type==='long'?entry+2*risk:Math.max(entry/2,entry-2*risk));
-    html+=`<label>Закриття угоди<select id="object-exit"><option value="take" ${!o.noTake?'selected':''}>Стоп або тейк-профіт</option><option value="opposite" ${o.noTake&&!o.noStop?'selected':''}>Стоп або зустрічна угода</option><option value="opposite-only" ${o.noStop?'selected':''}>Лише зустрічна угода · Long2 / Short2</option></select></label><label id="object-stop-label" ${o.noStop?'hidden':''}>Stop Loss · ціна<input id="object-stop" data-price="1" type="number" min="0.000000001" step="any" value="${stop}" ${o.noStop?'disabled':''}></label><label id="object-take-label" ${o.noTake?'hidden':''}>Take Profit · ціна<input id="object-take" data-price="2" type="number" min="0.000000001" step="any" value="${take}" ${o.noTake?'disabled':''}></label>`;
+    html+=`<label>Закриття угоди<select id="object-exit"><option value="take" ${!o.noTake?'selected':''}>Стоп або тейк-профіт</option><option value="opposite" ${o.noTake&&!o.noStop?'selected':''}>Стоп або зустрічна угода</option><option value="opposite-only" ${o.noStop?'selected':''}>Лише зустрічна угода · Long2 / Short2</option></select></label><label id="object-stop-label" ${o.noStop?'hidden':''}>Stop Loss · ціна <span class="negative" id="object-stop-pct">${tradePercent(o.type,entry,stop)}</span><input id="object-stop" data-price="1" type="number" min="0.000000001" step="any" value="${stop}" ${o.noStop?'disabled':''}></label><label id="object-take-label" ${o.noTake?'hidden':''}>Take Profit · ціна <span class="positive" id="object-take-pct">${tradePercent(o.type,entry,take)}</span><input id="object-take" data-price="2" type="number" min="0.000000001" step="any" value="${take}" ${o.noTake?'disabled':''}></label>`;
     if(o.noStop)html+='<p class="small-note">Без стопа й тейка. Закриття лише при фактичному вході зустрічної угоди.</p>';
     else if(o.noTake)html+='<p class="small-note">Без тейка. Закриття за стопом або при фактичному вході зустрічної угоди.</p>';
     else html+=`<div class="object-label small-note">Ризик / прибуток <span>1 : ${fmt(Math.abs((take-entry)/risk))}</span></div>`;
@@ -3173,6 +3171,7 @@ function properties(id){
   html+='<div class="form-actions"><button id="apply-object" class="primary">Застосувати</button><button id="delete-object">Видалити</button></div>';
   $('properties').innerHTML=html;$('delete-object').onclick=removeSelected;
   if(fib)backgroundControls('object',o);
+  if(trade){const updatePercents=()=>{const entry=Number($('properties').querySelector('[data-price="0"]').value);for(const key of ['stop','take']){const input=$('object-'+key);$('object-'+key+'-pct').textContent=input.value&&Number(input.value)>0?tradePercent(o.type,entry,Number(input.value)):'—'}};for(const input of $('properties').querySelectorAll('[data-price]'))input.addEventListener('input',updatePercents)}
   if(trade)$('object-exit').onchange=()=>{const mode=$('object-exit').value,noTake=mode!=='take',noStop=mode==='opposite-only';$('object-stop-label').hidden=noStop;$('object-stop').disabled=noStop;$('object-take-label').hidden=noTake;$('object-take').disabled=noTake};
   $('apply-object').onclick=()=>{try{
     const before=chart.snapshot(),candidate=structuredClone(o);
@@ -3259,9 +3258,9 @@ function renderResult(r){
   const m=r?.metrics;$('stats').innerHTML=stat('Чистий дохід',m?fmt(m.net)+' $':'—',m?.net>0?'positive':m?.net<0?'negative':'')+stat('Закриті угоди',m?m.trades:'0')+stat('Прибуткові',m?fmt(m.win_rate,1)+'%':'—')+stat('Profit Factor',m?m.pf_infinite?'∞':m.pf===null?'—':fmt(m.pf):'—')+stat('Max DD',m?fmt(m.dd)+'%':'—')+stat('Відкриті / очікують',m?m.open+' / '+m.pending:'0 / 0');$('standard-title').textContent='Позиція '+settings.size+' USDT';const count=r?.positions.length||0;
   const word=({one:'угода',few:'угоди'})[new Intl.PluralRules('uk').select(count)]||'угод';
   $('trade-count').textContent=count+' '+word+(m?.incomplete?' · '+m.incomplete+' з неповною історією':'');const labels={closed:'Закрита',open:'Відкрита',pending:'Очікує входу',incomplete:'Неповні дані'};
-  $('trades').innerHTML=r?.positions.length?r.positions.map((p,i)=>`<tr data-id="${esc(p.id)}" data-interval="${esc(p.bar)}"><td><span class="${p.side==='long'?'positive':'negative'}">${i+1} ${p.side.toUpperCase()}${p.stop==null&&p.take==null?'2':''}</span></td><td>${barLabel(p.bar)}</td><td>${stamp(p.entry_time||p.time)}</td><td>${price(p.fill||p.entry)}</td><td>${p.stop==null?'Без стопа':price(p.stop)}</td><td>${p.take==null?'Без тейка':price(p.take)}</td><td>${stamp(p.exit_time)}</td><td title="${esc(p.reason||'')}">${esc(labels[p.status])}${p.reason?' · '+esc(p.reason):''}${p.ambiguous?' ⚑':''}</td><td class="${p.pnl>=0?'positive':'negative'}">${p.status==='closed'?fmt(p.pnl):p.status==='open'?'~ '+fmt(p.unrealized||0):'—'}</td><td>${p.status==='closed'?fmt(p.fixed_pnl):'—'}</td></tr>`).join(''):'<tr><td class="empty" colspan="10">LONG / SHORT: вхід → стоп → тейк. Long2 / Short2: лише вхід.</td></tr>';
+  $('trades').innerHTML=r?.positions.length?r.positions.map((p,i)=>`<tr data-id="${esc(p.id)}" data-interval="${esc(p.bar)}"><td><span class="${p.side==='long'?'positive':'negative'}">${i+1} ${p.side.toUpperCase()}${p.stop==null&&p.take==null?'2':''}</span></td><td>${barLabel(p.bar)}</td><td>${stamp(p.entry_time||p.time)}</td><td>${price(p.fill||p.entry)}</td><td>${p.stop==null?'Без стопа':price(p.stop)+' ('+tradePercent(p.side,p.entry,p.stop)+')'}</td><td>${p.take==null?'Без тейка':price(p.take)+' ('+tradePercent(p.side,p.entry,p.take)+')'}</td><td>${stamp(p.exit_time)}</td><td title="${esc(p.reason||'')}">${esc(labels[p.status])}${p.reason?' · '+esc(p.reason):''}${p.ambiguous?' ⚑':''}</td><td class="${p.pnl>=0?'positive':'negative'}">${p.status==='closed'?fmt(p.pnl):p.status==='open'?'~ '+fmt(p.unrealized||0):'—'}</td><td>${p.status==='closed'?fmt(p.fixed_pnl):'—'}</td></tr>`).join(''):'<tr><td class="empty" colspan="10">LONG / SHORT: вхід → стоп → тейк. Long2 / Short2: лише вхід.</td></tr>';
   for(const row of $('trades').querySelectorAll('[data-id]'))row.onclick=()=>focusTrade(row.dataset.id,row.dataset.interval);curve('curve',r?.curve||[{trade:0,profit:0}],'#65a0ff');curve('curve100',r?.curve100||[{trade:0,profit:0}],'#26b99b')}
-function curve(id,data,color){const el=$(id),ctx=el.getContext('2d'),r=el.getBoundingClientRect(),d=devicePixelRatio||1;el.width=Math.max(1,r.width*d);el.height=Math.max(1,r.height*d);ctx.setTransform(d,0,0,d,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,r.width,r.height);const w=r.width,h=r.height,L=49,R=9,T=19,B=22;let lo=Math.min(0,...data.map(p=>p.profit)),hi=Math.max(0,...data.map(p=>p.profit));const span=hi-lo||1;lo-=span*.1;hi+=span*.1;const X=n=>L+n/Math.max(1,data.length-1)*(w-L-R),Y=p=>T+(hi-p)/(hi-lo)*(h-T-B);ctx.font='9px ui-monospace,monospace';ctx.textAlign='right';for(let i=0;i<=3;i++){const v=lo+(hi-lo)*i/3,y=Y(v);ctx.strokeStyle='#28313e';ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(w-R,y);ctx.stroke();ctx.fillStyle='#74829a';ctx.fillText(v.toFixed(2),L-6,y+3)}ctx.strokeStyle=color;ctx.lineWidth=1.8;ctx.beginPath();data.forEach((p,i)=>i?ctx.lineTo(X(p.trade),Y(p.profit)):ctx.moveTo(X(0),Y(p.profit)));ctx.stroke();if(data.length>1){ctx.lineTo(X(data.at(-1).trade),Y(lo));ctx.lineTo(X(0),Y(lo));ctx.closePath();const g=ctx.createLinearGradient(0,T,0,h-B);g.addColorStop(0,color+'25');g.addColorStop(1,color+'00');ctx.fillStyle=g;ctx.fill()}ctx.fillStyle='#74829a';ctx.textAlign='center';for(let i=0;i<=4;i++){const n=Math.round((data.length-1)*i/4);ctx.fillText(n,X(n),h-6)}if(data.length>1){ctx.fillStyle=color;ctx.textAlign='right';ctx.fillText(fmt(data.at(-1).profit)+' USD',w-R,T-5)}}
+function curve(id,data,color){if($('result-body').hidden)return;const el=$(id),ctx=el.getContext('2d'),r=el.getBoundingClientRect(),d=devicePixelRatio||1;el.width=Math.max(1,r.width*d);el.height=Math.max(1,r.height*d);ctx.setTransform(d,0,0,d,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,r.width,r.height);const w=r.width,h=r.height,L=49,R=9,T=19,B=22;let lo=Math.min(0,...data.map(p=>p.profit)),hi=Math.max(0,...data.map(p=>p.profit));const span=hi-lo||1;lo-=span*.1;hi+=span*.1;const X=n=>L+n/Math.max(1,data.length-1)*(w-L-R),Y=p=>T+(hi-p)/(hi-lo)*(h-T-B);ctx.font='9px ui-monospace,monospace';ctx.textAlign='right';for(let i=0;i<=3;i++){const v=lo+(hi-lo)*i/3,y=Y(v);ctx.strokeStyle='#28313e';ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(w-R,y);ctx.stroke();ctx.fillStyle='#74829a';ctx.fillText(v.toFixed(2),L-6,y+3)}ctx.strokeStyle=color;ctx.lineWidth=1.8;ctx.beginPath();data.forEach((p,i)=>i?ctx.lineTo(X(p.trade),Y(p.profit)):ctx.moveTo(X(0),Y(p.profit)));ctx.stroke();if(data.length>1){ctx.lineTo(X(data.at(-1).trade),Y(lo));ctx.lineTo(X(0),Y(lo));ctx.closePath();const g=ctx.createLinearGradient(0,T,0,h-B);g.addColorStop(0,color+'25');g.addColorStop(1,color+'00');ctx.fillStyle=g;ctx.fill()}ctx.fillStyle='#74829a';ctx.textAlign='center';for(let i=0;i<=4;i++){const n=Math.round((data.length-1)*i/4);ctx.fillText(n,X(n),h-6)}if(data.length>1){ctx.fillStyle=color;ctx.textAlign='right';ctx.fillText(fmt(data.at(-1).profit)+' USD',w-R,T-5)}}
 function compact(n){return n>=1e9?fmt(n/1e9,2)+'B':n>=1e6?fmt(n/1e6,1)+'M':fmt(n/1e3,0)+'K'}
 function renderWatchlist(){panels?.watch()}
 async function pollRank(force=false){
@@ -3452,106 +3451,79 @@ function fillSettings(){setMagnetMode(settings.magnet,false);for(const k of ['fi
     $(k+'-bg').value=settings[k].bgColor;$(k+'-opacity').value=settings[k].bgOpacity;backgroundControls(k,settings[k]);
   }
 }
-// Independent confirmed swing pivots with a percentage amplitude filter.
-const SWING_PIVOT_DEFAULTS={left:21,right:12,move:4,highColor:'#ef5350',lowColor:'#26a69a',style:'lines'};
-function checkedSwingPivotConfig(raw){
-  const cfg={};
-  for(const k of ['left','right'])if(Number.isInteger(raw?.[k])&&raw[k]>=1&&raw[k]<=100)cfg[k]=raw[k];
-  if(Number.isFinite(raw?.move)&&raw.move>=0&&raw.move<=1000)cfg.move=raw.move;
-  for(const k of ['highColor','lowColor'])if(/^#[0-9a-f]{6}$/i.test(raw?.[k]))cfg[k]=raw[k];
-  if(['lines','markers','vertical','zones'].includes(raw?.style))cfg.style=raw.style;
-  return cfg;
+// Pivot Low: confirmed local lows and independent first-touch rays.
+const pivotLow={enabled:readLocal('pivot-low-on',true)!==false,left:3,right:3,offset:.33,color:'#e89b35',width:1.15,bars:null,rays:[]};
+function pivotLowConfig(){
+  const saved=readLocal('pivot-low-config',{});
+  for(const [k,min,max] of [['left',1,100],['right',1,100],['offset',0,99]]){
+    const v=Number(saved?.[k]);if(Number.isFinite(v)&&v>=min&&v<=max&&(k==='offset'||Number.isInteger(v)))pivotLow[k]=v;
+  }
+  if(/^#[0-9a-f]{6}$/i.test(saved?.color))pivotLow.color=saved.color;
+  if(Number.isFinite(saved?.width)&&saved.width>=.5&&saved.width<=5)pivotLow.width=saved.width;
 }
-const swingPivot={enabled:readLocal('swing-pivot-on',true)!==false,...SWING_PIVOT_DEFAULTS,...checkedSwingPivotConfig(readLocal('swing-pivot-config',{})),bars:null,points:[]};
-function buildSwingPivots(bars,left,right,move){
-  const points=[];
+// Reverse scan with coordinate-compressed price levels. Each bar writes its
+// inclusive [low, high] interval; querying before that write excludes the
+// originating pivot bar. Range updates and point queries are O(log n).
+function buildPivotLowRays(bars,left,right,offset){
+  const rays=[];
   for(let i=left;i+right<bars.length;i++){
-    const b=bars[i];
-    if(b.confirm!==1||!Number.isFinite(b.high)||!Number.isFinite(b.low)||b.low<=0||b.high<b.low)continue;
-    let high=true,low=true,valid=true,minOther=Infinity,maxOther=-Infinity;
-    for(let j=i-left;j<=i+right;j++){
-      const q=bars[j];
-      if(q.confirm!==1||!Number.isFinite(q.high)||!Number.isFinite(q.low)||q.low<=0||q.high<q.low){valid=false;break}
-      if(j===i)continue;
-      if(q.high>b.high)high=false;
-      if(q.low<b.low)low=false;
-      if(!high&&!low){valid=false;break}
-      minOther=Math.min(minOther,q.low);maxOther=Math.max(maxOther,q.high);
-    }
-    if(!valid)continue;
-    const highMove=(b.high-minOther)/b.high*100,lowMove=(maxOther-b.low)/b.low*100;
-    const zoneLow=Math.min(bars[i-1].low,b.low,bars[i+1].low),zoneHigh=Math.max(bars[i-1].high,b.high,bars[i+1].high);
-    if(high&&highMove+1e-10>=move)points.push({index:i,confirmedAt:i+right,price:b.high,type:'high',move:highMove,zoneLow,zoneHigh});
-    if(low&&lowMove+1e-10>=move)points.push({index:i,confirmedAt:i+right,price:b.low,type:'low',move:lowMove,zoneLow,zoneHigh});
+    const b=bars[i];if(b.confirm!==1||!Number.isFinite(b.low)||b.low<=0)continue;
+    let valid=true;
+    for(let j=i-left;j<=i+right;j++)if(bars[j].confirm!==1||(j!==i&&!(bars[j].low>b.low))){valid=false;break}
+    if(valid)rays.push({start:i,price:b.low*(1-offset/100),end:null});
   }
-  return points;
-}
-// Select by chronology, not by distance to the price; a zone containing
-// the current price (including either boundary) is neither above nor below.
-function selectSwingPivotZones(points,price){
-  const zones={above:null,below:null};
-  if(!Number.isFinite(price))return zones;
-  for(let i=points.length-1;i>=0;i--){
-    const p=points[i];
-    if(!zones.above&&p.zoneLow>price)zones.above=p;
-    if(!zones.below&&p.zoneHigh<price)zones.below=p;
-    if(zones.above&&zones.below)break;
+  if(!rays.length)return rays;
+  const levels=[...new Set(rays.map(r=>r.price))].sort((a,b)=>a-b),index=new Map(levels.map((p,i)=>[p,i]));
+  let size=1;while(size<levels.length)size*=2;
+  const tree=new Int32Array(size*2);tree.fill(bars.length);
+  function bound(v,upper){let l=0,h=levels.length;while(l<h){const m=(l+h)>>>1;if(levels[m]<v||(upper&&levels[m]===v))l=m+1;else h=m}return l}
+  function update(lo,hi,i){
+    let l=bound(lo,false)+size,r=bound(hi,true)+size;
+    while(l<r){if(l&1)tree[l++]=i;if(r&1)tree[--r]=i;l>>=1;r>>=1}
   }
-  return zones;
-}
-function drawSwingPivotZones(ch,points){
-  const {above,below}=selectSwingPivotZones(points,ch.bars.at(-1)?.close),c=ch.ctx;
-  for(const [p,color] of [[above,swingPivot.highColor],[below,swingPivot.lowColor]]){
-    if(!p)continue;
-    const x=Math.max(ch.left,ch.xIndex(p.index-1)-ch.step/2),y1=ch.y(p.zoneHigh),y2=ch.y(p.zoneLow);
-    if(x>=ch.right||y2<ch.top||y1>ch.plotBottom)continue;
-    c.save();c.fillStyle=color;c.globalAlpha=.15;c.fillRect(x,y1,ch.right-x,y2-y1);
-    c.globalAlpha=.65;
-    ch.line({x,y:y1},{x:ch.right,y:y1},color,1,[]);
-    ch.line({x,y:y2},{x:ch.right,y:y2},color,1,[]);
-    c.restore();
+  function query(price){let p=index.get(price)+size,result=bars.length;while(p){result=Math.min(result,tree[p]);p>>=1}return result===bars.length?null:result}
+  let cursor=rays.length-1;
+  for(let i=bars.length-1;i>=0;i--){
+    while(cursor>=0&&rays[cursor].start===i){rays[cursor].end=query(rays[cursor].price);cursor--}
+    const b=bars[i];if(Number.isFinite(b.low)&&Number.isFinite(b.high)&&b.high>=b.low)update(b.low,b.high,i);
   }
+  return rays;
 }
-function swingPivotDraw(ch){
-  if(!swingPivot.enabled||ch.hideMode==='all'||!(ch.step>0))return;
-  if(swingPivot.bars!==ch.bars){swingPivot.points=buildSwingPivots(ch.bars,swingPivot.left,swingPivot.right,swingPivot.move);swingPivot.bars=ch.bars}
+function pivotLowDraw(ch){
+  if(!pivotLow.enabled||ch.hideMode==='all'||!(ch.step>0))return;
+  if(pivotLow.bars!==ch.bars){pivotLow.rays=buildPivotLowRays(ch.bars,pivotLow.left,pivotLow.right,pivotLow.offset);pivotLow.bars=ch.bars}
   const c=ch.ctx;c.save();c.beginPath();c.rect(ch.left,ch.top,ch.right-ch.left,ch.plotBottom-ch.top);c.clip();
-  drawSwingPivotZones(ch,swingPivot.points);
-  if(swingPivot.style!=='zones')for(const p of swingPivot.points){
-    if(p.index<ch.start-1)continue;if(p.index>ch.end)break;
-    const x=ch.xIndex(p.index),y=ch.y(p.price),high=p.type==='high',color=high?swingPivot.highColor:swingPivot.lowColor;
-    if(swingPivot.style!=='markers'){c.globalAlpha=.65;ch.line({x,y:ch.top},{x,y:ch.plotBottom},color,1,[4,3]);c.globalAlpha=1}
-    if(swingPivot.style!=='vertical'){
-      const tip=y+(high?-3:3),base=tip+(high?-8:8);
-      c.fillStyle=color;c.beginPath();c.moveTo(x,tip);c.lineTo(x-4,base);c.lineTo(x+4,base);c.closePath();c.fill();
-    }
+  for(const r of pivotLow.rays){
+    if(r.start>ch.end)break;
+    if(r.end!==null&&r.end<ch.start-1)continue;
+    if(r.price<ch.lo||r.price>ch.hi)continue;
+    const x1=Math.max(ch.left,ch.xIndex(r.start)),x2=r.end===null?ch.right:Math.min(ch.right,ch.xIndex(r.end)),y=ch.y(r.price);
+    if(x2<=x1)continue;
+    ch.line({x:x1,y},{x:x2,y},pivotLow.color,pivotLow.width,[]);
   }
   c.restore();
 }
-function setupSwingPivot(){
-  const toggle=$('swing-pivot-toggle'),primary=$('swing-pivot-primary');
-  const keys=Object.keys(SWING_PIVOT_DEFAULTS);
-  const update=()=>{
-    for(const b of [toggle,primary]){b.classList.toggle('active',swingPivot.enabled);b.setAttribute('aria-pressed',String(swingPivot.enabled))}
-    $('swing-pivot-status').textContent=swingPivot.enabled?'Увімк.':'Вимк.';chart.draw();
-  };
-  primary.onclick=toggle.onclick=()=>{swingPivot.enabled=!swingPivot.enabled;saveLocal('swing-pivot-on',swingPivot.enabled);update()};
-  for(const k of keys){
-    const el=$('swing-pivot-'+k);el.value=String(swingPivot[k]);
-    el.onchange=()=>{
-      const v=['left','right','move'].includes(k)?Number(el.value):el.value;
-      if(!el.value.trim()||!el.checkValidity()||!Object.hasOwn(checkedSwingPivotConfig({[k]:v}),k)){el.value=String(swingPivot[k]);return}
-      swingPivot[k]=v;swingPivot.bars=null;
-      saveLocal('swing-pivot-config',Object.fromEntries(keys.map(key=>[key,swingPivot[key]])));update();
-    };
+function setupPivotLow(){
+  pivotLowConfig();const toggle=$('pivot-toggle');
+  const update=()=>{toggle.classList.toggle('active',pivotLow.enabled);toggle.setAttribute('aria-pressed',String(pivotLow.enabled));toggle.title=(pivotLow.enabled?'Вимкнути':'Увімкнути')+' Pivot Low';$('pivot-menu-toggle').classList.toggle('active',pivotLow.enabled);$('pivot-menu-toggle').setAttribute('aria-pressed',String(pivotLow.enabled));$('pivot-menu-status').textContent=pivotLow.enabled?'Увімк.':'Вимк.';chart.draw()};
+  toggle.onclick=()=>{pivotLow.enabled=!pivotLow.enabled;saveLocal('pivot-low-on',pivotLow.enabled);update()};
+  const persist=()=>saveLocal('pivot-low-config',{left:pivotLow.left,right:pivotLow.right,offset:pivotLow.offset,color:pivotLow.color,width:pivotLow.width});
+  for(const k of ['left','right','offset','width','color']){
+    const el=$('pivot-'+k);el.value=String(pivotLow[k]);
+    el.onchange=()=>{const v=k==='color'?el.value:Number(el.value);if(!el.value.trim()||!el.checkValidity()||(k!=='color'&&!Number.isFinite(v))){el.value=String(pivotLow[k]);return}pivotLow[k]=v;pivotLow.bars=null;persist();update()};
   }
-  chart.hooks.onIndicator=swingPivotDraw;
-  update();
+  chart.hooks.onIndicator=pivotLowDraw;update();
 }
 
 function saveFibDefaults(){try{const next={};for(const k of ['fib1','fib2'].filter(k=>!$('modal-'+k).hidden))next[k]={levels:parseLevels($(k+'-levels').value),color:$(k+'-color').value,...readBackground(k)};Object.assign(settings,next);persistSettings();toast('Налаштування Fibonacci збережено');return true}catch(e){const field=$('modal-fib').querySelector('.fib-group:not([hidden]) input');field?.setCustomValidity(e.message);field?.reportValidity();field?.addEventListener('input',()=>field.setCustomValidity(''),{once:true});toast(e.message,true);return false}}
 
+function setupResultCollapse(){
+  const button=$('toggle-results'),body=$('result-body'),section=$('strategy-results');
+  const setCollapsed=(collapsed,persist=false)=>{body.hidden=collapsed;section.classList.toggle('is-collapsed',collapsed);button.textContent=collapsed?'Розгорнути ▾':'Згорнути ▴';button.setAttribute('aria-expanded',String(!collapsed));if(persist)saveLocal('results-collapsed',collapsed);if(!collapsed)requestAnimationFrame(()=>renderResult(state.result))};
+  setCollapsed(readLocal('results-collapsed',false)===true);button.onclick=()=>setCollapsed(!body.hidden,true);
+}
 async function start(){
+  setupResultCollapse();
   try{await db.open()}catch{storageError('IndexedDB недоступна. Дані зберігаються лише до закриття вкладки. Зробіть експорт.')}
   await exchange.init();
   $('save-status').textContent=db.durable?'У браузері':'Тимчасово';
@@ -3565,7 +3537,7 @@ async function start(){
     saveLocal('result-scope',state.resultScope);state.revision++;state.result=null;renderResult(null);
     calculate();
   };
-  panels=setupPanels();setupTransfers();setupSwingPivot();
+  panels=setupPanels();setupTransfers();setupPivotLow();
   setupInlineText();setupReplay();fillSettings();for(const b of document.querySelectorAll('[data-magnet]'))b.onclick=()=>setMagnetMode(b.dataset.magnet);for(const b of document.querySelectorAll('[data-tool]'))b.onclick=()=>panels.choose(b.dataset.tool);for(const b of document.querySelectorAll('[data-bar]'))b.onclick=()=>switchMarket(state.symbol,b.dataset.bar);$('undo').onclick=()=>undo();$('redo').onclick=()=>undo(true);$('delete').onclick=removeSelected;$('clear-chart').onclick=clearChart;$('fit').onclick=()=>chart.fit();$('refresh').onclick=()=>refresh();$('load-first').onclick=()=>refresh();$('sync').onclick=sync;$('recalc').onclick=calculate;$('csv').onclick=csv;$('rank-refresh').onclick=()=>pollRank(true);
   $('fib-save').onclick=saveFibDefaults;
   window.addEventListener('keydown',e=>{if($('export-options').open||$('tool-settings-dialog').open||state.importing)return;if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))return;if(e.key==='Escape'){if(state.replayPick){closeReplayPicker();return}if(chart.drag?.before)chart.items=chart.drag.before;chart.drag=null;panels.choose('cursor');return}if(chart.drag)return;if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();removeSelected()}if((e.ctrlKey||e.metaKey)&&['z','y'].includes(e.key.toLowerCase())){e.preventDefault();undo(e.key.toLowerCase()==='y'||e.shiftKey);return}if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key.toLowerCase()==='m'){e.preventDefault();if(!e.repeat)cycleMagnet();return}const t={h:'horizontal',v:'vertical',t:'trend',f:'fib1',g:'fib2',l:'long',s:'short',n:'text'}[e.key.toLowerCase()];if(t){const tool=e.shiftKey&&['long','short'].includes(t)?t+'2':t;panels.choose(tool)}});window.addEventListener('resize',()=>renderResult(state.result));window.addEventListener('keydown',e=>{if(['Control','Meta'].includes(e.key)&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))chart.setTemporaryMagnet(true)});window.addEventListener('keyup',e=>{if(['Control','Meta'].includes(e.key))chart.setTemporaryMagnet(e.ctrlKey||e.metaKey)});window.addEventListener('blur',()=>chart.setTemporaryMagnet(false));
