@@ -1913,8 +1913,11 @@ class ManualChart {
       else c.ellipse((a.x+b.x)/2,(a.y+b.y)/2,Math.abs(b.x-a.x)/2,Math.abs(b.y-a.y)/2,0,0,Math.PI*2);
       c.fill();c.stroke();
     }
-    if(fibHasReference(o)&&a.x<=this.right){
-      this.line({x:Math.max(this.left,a.x),y:a.y},{x:this.right,y:a.y},col,selected?2:1.2);
+    if(fibHasReference(o)&&p.length>=2){
+      // The reference segment ends at the third point (or the current preview point).
+      const end=p[p.length-1].x;
+      const left=Math.max(this.left,Math.min(a.x,end)),right=Math.min(this.right,Math.max(a.x,end));
+      if(right>=left)this.line({x:left,y:a.y},{x:right,y:a.y},col,selected?2:1.2);
     }
     if(o.type==='fib3'&&b){
       const y=(a.y+b.y)/2;
@@ -2013,7 +2016,7 @@ class ManualChart {
       const w=Math.abs(b.x-a.x)/2+5,h=Math.abs(b.y-a.y)/2+5;
       hit=o.type!=='ellipse'?dx<=w&&dy<=h:(dx/w)**2+(dy/h)**2<=1;
     }else if(['xabcd','abcd','brush'].includes(o.type))hit=p.some((v,i)=>i&&this.distance(pt,p[i-1],v)<7);
-    else if(['trend','arrow'].includes(o.type)&&p[1])hit=this.distance(pt,p[0],p[1])<7;else if(o.type.startsWith('fib')&&p[1]){const ref=fibHasReference(o),[a,b]=p.slice(ref?1:0);if(ref)hit=pt.x>=p[0].x-6&&pt.x<=this.right&&Math.abs(pt.y-p[0].y)<6;if(a&&b){const x1=Math.min(a.x,b.x),x2=Math.max(a.x,b.x);hit=hit||pt.x>=x1-5&&pt.x<=x2+5&&(o.type==='fib3'?[0.5]:(o.levels||[])).some(v=>Math.abs(pt.y-(a.y+(b.y-a.y)*(o.reverse?1-v:v)))<6)}}else if((o.type==='long'||o.type==='short')&&p[0]){hit=pt.x>=p[0].x-5&&pt.x<=this.tradeRight(o,p)+5&&(o.noStop?Math.abs(pt.y-p[0].y)<7:pt.y>=Math.min(...p.map(v=>v.y))-6&&pt.y<=Math.max(...p.map(v=>v.y))+6)}if(hit)return {id:o.id,handle:null}}
+    else if(['trend','arrow'].includes(o.type)&&p[1])hit=this.distance(pt,p[0],p[1])<7;else if(o.type.startsWith('fib')&&p[1]){const ref=fibHasReference(o),[a,b]=p.slice(ref?1:0);if(ref&&b){const left=Math.max(this.left,Math.min(p[0].x,b.x)),right=Math.min(this.right,Math.max(p[0].x,b.x));hit=right>=left&&pt.x>=left&&pt.x<=right&&Math.abs(pt.y-p[0].y)<6;}if(a&&b){const x1=Math.min(a.x,b.x),x2=Math.max(a.x,b.x);hit=hit||pt.x>=x1-5&&pt.x<=x2+5&&(o.type==='fib3'?[0.5]:(o.levels||[])).some(v=>Math.abs(pt.y-(a.y+(b.y-a.y)*(o.reverse?1-v:v)))<6)}}else if((o.type==='long'||o.type==='short')&&p[0]){hit=pt.x>=p[0].x-5&&pt.x<=this.tradeRight(o,p)+5&&(o.noStop?Math.abs(pt.y-p[0].y)<7:pt.y>=Math.min(...p.map(v=>v.y))-6&&pt.y<=Math.max(...p.map(v=>v.y))+6)}if(hit)return {id:o.id,handle:null}}
     return null}
   down(e){if(!this.bars.length||e.button!==0)return;if(this.hooks.onReplayPick?.(e))return;this.magnetTemporary=!!(e.ctrlKey||e.metaKey);this.canvas.focus();const pos=this.pos(e);if(pos.x>this.right){this.drag={mode:'scale',y:pos.y,scale:this.scaleY};this.canvas.setPointerCapture(e.pointerId);return}if(pos.y>this.bottom)return;
     this.ruler=null;
