@@ -70,7 +70,7 @@ main{min-width:0;flex:1;background:var(--chart);border-radius:6px;overflow:hidde
 .tool-group:hover [id^=more-] .ico,.tool-group [aria-expanded=true] .ico{opacity:1}
 .tool-group [aria-expanded=true]{background:var(--over);color:var(--text)}
 .tools button.active{color:var(--accent);background:var(--soft)}
-.tools #pick-cursor.active{color:var(--text);background:var(--selected)}
+.tools #pick-cursor.active{background:var(--selected)}
 #collapse-tools{height:18px;width:26px}
 #collapse-tools .ico{height:15px}
 #show-tools{position:absolute;top:33%;left:0;width:20px;background:var(--soft);z-index:4}
@@ -98,8 +98,6 @@ kbd{font-family:inherit;font-size:12px;color:var(--muted);margin-left:auto}
 .flyout.smile button{justify-content:center;font-size:21px;padding:4px;width:40px;border-radius:5px}
 .flyout.smile .sticker-settings{grid-column:1/-1;width:100%;font-size:13px;height:34px}
 .flyout.smile button:hover,#edit-fibs:hover{background:var(--over)}
-.option [data-tool^=long] .ico{color:var(--green)}
-.option [data-tool^=short] .ico{color:var(--red)}
 #quick-tools{position:absolute;z-index:4;display:flex;align-items:center;flex-wrap:wrap;max-width:100%;padding:4px}
 #quick-tools button{background:none;padding:5px}
 #quick-tools button:hover,#quick-tools button.active{background:var(--over)}
@@ -467,8 +465,8 @@ header .header-right{flex:none;margin-left:auto;gap:6px}
   <symbol id="icon-long2" viewBox="0 0 24 24"><path d="M4 20 20 4M8 4h12v12"/></symbol>
   <symbol id="icon-short2" viewBox="0 0 24 24"><path d="M4 4l16 16M8 20h12V8"/></symbol>
   <symbol id="icon-brush" viewBox="0 0 24 24"><path d="M7 14C10 9 18 2 21 2c2 2-6 12-10 15M7 14c-5 0-2 5-6 6 4 2 9 2 10-3zM13 8l3 3"/></symbol>
-  <symbol id="icon-rectangle" viewBox="0 0 24 24"><path d="M6 5h12m2 2v10m-2 2H6m-2-2V7M2 3h4v4H2zM18 3h4v4h-4zM2 17h4v4H2zM18 17h4v4h-4z"/></symbol>
-  <symbol id="icon-rectangle2" viewBox="0 0 24 24"><path d="M6 5h12m2 2v10m-2 2H6m-2-2V7M2 3h4v4H2zM18 3h4v4h-4zM2 17h4v4H2zM18 17h4v4h-4z"/></symbol>
+  <symbol id="icon-rectangle" viewBox="0 0 24 24"><path stroke="#26a69a" d="M6 5h12m2 2v10m-2 2H6m-2-2V7M2 3h4v4H2zM18 3h4v4h-4zM2 17h4v4H2zM18 17h4v4h-4z"/></symbol>
+  <symbol id="icon-rectangle2" viewBox="0 0 24 24"><path stroke="#f05a68" d="M6 5h12m2 2v10m-2 2H6m-2-2V7M2 3h4v4H2zM18 3h4v4h-4zM2 17h4v4H2zM18 17h4v4h-4z"/></symbol>
   <symbol id="icon-ellipse" viewBox="0 0 24 24"><path d="M2 12a10 7 0 1 0 20 0a10 7 0 1 0-20 0"/></symbol>
   <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M2 22 21 3m-11 3 11-3-3 11"/></symbol>
   <symbol id="icon-text" viewBox="0 0 24 24"><path d="M5 7V4h14v3M12 4v16m-4 0h8"/></symbol>
@@ -522,9 +520,9 @@ header .header-right{flex:none;margin-left:auto;gap:6px}
 <div class="layout"><aside class="tools rail" aria-label="Інструменти малювання">
 <div class="tool-scroll">
 <div class="tool-group" data-group="cursor"><button id="pick-cursor" class="icon-btn" aria-label="Перехрестя" data-tip="Перехрестя" ><svg class="ico" aria-hidden="true"><use href="#icon-cursor"/></svg></button><button id="more-cursor" class="icon-btn" aria-label="Курсори" data-tip="Курсори" aria-expanded="false" aria-controls="menu-cursor"><svg class="ico" aria-hidden="true"><use href="#icon-right"/></svg></button></div>
-<div class="tool-group" data-group="lines"><button id="pick-lines" class="icon-btn" aria-label="Трендова лінія" data-tip="Трендова лінія" ><svg class="ico" aria-hidden="true"><use href="#icon-trend"/></svg></button><button id="more-lines" class="icon-btn" aria-label="Лінії" data-tip="Лінії" aria-expanded="false" aria-controls="menu-lines"><svg class="ico" aria-hidden="true"><use href="#icon-right"/></svg></button></div>
+<div class="tool-group" data-group="lines"><button id="pick-lines" class="icon-btn" aria-label="Трендова лінія" data-tip="Трендова лінія" ><svg class="ico negative" aria-hidden="true"><use href="#icon-trend"/></svg></button><button id="more-lines" class="icon-btn" aria-label="Лінії" data-tip="Лінії" aria-expanded="false" aria-controls="menu-lines"><svg class="ico" aria-hidden="true"><use href="#icon-right"/></svg></button></div>
 <div class="tool-group" data-group="fib"><button id="pick-fib" class="icon-btn" aria-label="Рівні Fibonacci A" data-tip="Рівні Fibonacci A" ><svg class="ico" aria-hidden="true"><use href="#icon-fib1"/></svg></button><button id="more-fib" class="icon-btn" aria-label="Фібоначчі" data-tip="Фібоначчі" aria-expanded="false" aria-controls="menu-fib"><svg class="ico" aria-hidden="true"><use href="#icon-right"/></svg></button></div>
-<div class="tool-group" data-group="positions"><button id="pick-positions" class="icon-btn" aria-label="Довга позиція · LONG" data-tip="Довга позиція · LONG" ><svg class="ico" aria-hidden="true"><use href="#icon-long"/></svg></button><button id="more-positions" class="icon-btn" aria-label="Прогнозування та вимірювання" data-tip="Прогнозування та вимірювання" aria-expanded="false" aria-controls="menu-positions"><svg class="ico" aria-hidden="true"><use href="#icon-right"/></svg></button></div>
+<div class="tool-group" data-group="positions"><button id="pick-positions" class="icon-btn" aria-label="Довга позиція · LONG" data-tip="Довга позиція · LONG" ><svg class="ico positive" aria-hidden="true"><use href="#icon-long"/></svg></button><button id="more-positions" class="icon-btn" aria-label="Прогнозування та вимірювання" data-tip="Прогнозування та вимірювання" aria-expanded="false" aria-controls="menu-positions"><svg class="ico" aria-hidden="true"><use href="#icon-right"/></svg></button></div>
 <div class="tool-group" data-group="shapes"><button id="pick-shapes" class="icon-btn" aria-label="Пензель" data-tip="Пензель" ><svg class="ico" aria-hidden="true"><use href="#icon-brush"/></svg></button><button id="more-shapes" class="icon-btn" aria-label="Геометричні фігури" data-tip="Геометричні фігури" aria-expanded="false" aria-controls="menu-shapes"><svg class="ico" aria-hidden="true"><use href="#icon-right"/></svg></button></div>
 <div class="tool-group" data-group="text"><button id="pick-text" class="icon-btn" aria-label="Текст" data-tip="Текст" ><svg class="ico" aria-hidden="true"><use href="#icon-text"/></svg></button><button id="more-text" class="icon-btn" aria-label="Текст і примітки" data-tip="Текст і примітки" aria-expanded="false" aria-controls="menu-text"><svg class="ico" aria-hidden="true"><use href="#icon-right"/></svg></button></div>
 <div class="tool-group" data-group="smile"><button id="pick-smile" class="icon-btn" aria-label="Піктограми" data-tip="Піктограми" ><svg class="ico" aria-hidden="true"><use href="#icon-smile"/></svg></button><button id="more-smile" class="icon-btn" aria-label="Піктограми" data-tip="Піктограми" aria-expanded="false" aria-controls="menu-smile"><svg class="ico" aria-hidden="true"><use href="#icon-right"/></svg></button></div>
@@ -615,8 +613,8 @@ header .header-right{flex:none;margin-left:auto;gap:6px}
 </section>
 <section hidden class="flyout lines" id="menu-lines" aria-label="Лінії">
 <h3>Лінії</h3>
-<div class="option"><button data-tool="trend" data-name="Трендова лінія 1 · червона"><svg class="ico" aria-hidden="true"><use href="#icon-trend"/></svg><span>Трендова лінія 1 · червона</span><kbd>T</kbd></button><button type="button" class="icon-btn tool-gear" data-settings="trend" aria-label="Налаштування: Трендова лінія 1 · червона" data-tip="Налаштування: Трендова лінія 1 · червона"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg></button><button id="pin-trend" class="icon-btn" aria-label="Додати до обраного" data-tip="Додати до обраного" data-pin="trend"><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button></div>
-<div class="option"><button data-tool="trend2" data-name="Трендова лінія 2 · зелена"><svg class="ico" aria-hidden="true"><use href="#icon-trend"/></svg><span>Трендова лінія 2 · зелена</span><kbd></kbd></button><button type="button" class="icon-btn tool-gear" data-settings="trend2" aria-label="Налаштування: Трендова лінія 2 · зелена" data-tip="Налаштування: Трендова лінія 2 · зелена"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg></button><button id="pin-trend2" class="icon-btn" aria-label="Додати до обраного" data-tip="Додати до обраного" data-pin="trend2"><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button></div>
+<div class="option"><button data-tool="trend" data-name="Трендова лінія 1 · червона"><svg class="ico negative" aria-hidden="true"><use href="#icon-trend"/></svg><span>Трендова лінія 1 · червона</span><kbd>T</kbd></button><button type="button" class="icon-btn tool-gear" data-settings="trend" aria-label="Налаштування: Трендова лінія 1 · червона" data-tip="Налаштування: Трендова лінія 1 · червона"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg></button><button id="pin-trend" class="icon-btn" aria-label="Додати до обраного" data-tip="Додати до обраного" data-pin="trend"><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button></div>
+<div class="option"><button data-tool="trend2" data-name="Трендова лінія 2 · зелена"><svg class="ico positive" aria-hidden="true"><use href="#icon-trend"/></svg><span>Трендова лінія 2 · зелена</span><kbd></kbd></button><button type="button" class="icon-btn tool-gear" data-settings="trend2" aria-label="Налаштування: Трендова лінія 2 · зелена" data-tip="Налаштування: Трендова лінія 2 · зелена"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg></button><button id="pin-trend2" class="icon-btn" aria-label="Додати до обраного" data-tip="Додати до обраного" data-pin="trend2"><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button></div>
 <div class="option"><button data-tool="horizontal" data-name="Горизонтальна лінія"><svg class="ico" aria-hidden="true"><use href="#icon-horizontal"/></svg><span>Горизонтальна лінія</span><kbd>H</kbd></button><button type="button" class="icon-btn tool-gear" data-settings="horizontal" aria-label="Налаштування: Горизонтальна лінія" data-tip="Налаштування: Горизонтальна лінія"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg></button><button id="pin-horizontal" class="icon-btn" aria-label="Додати до обраного" data-tip="Додати до обраного" data-pin="horizontal"><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button></div>
 <div class="option"><button data-tool="ray" data-name="Горизонтальний промінь"><svg class="ico" aria-hidden="true"><use href="#icon-ray"/></svg><span>Горизонтальний промінь</span><kbd></kbd></button><button type="button" class="icon-btn tool-gear" data-settings="ray" aria-label="Налаштування: Горизонтальний промінь" data-tip="Налаштування: Горизонтальний промінь"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg></button><button id="pin-ray" class="icon-btn" aria-label="Додати до обраного" data-tip="Додати до обраного" data-pin="ray"><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button></div>
 <div class="option"><button data-tool="vertical" data-name="Вертикальна лінія"><svg class="ico" aria-hidden="true"><use href="#icon-vertical"/></svg><span>Вертикальна лінія</span><kbd>V</kbd></button><button type="button" class="icon-btn tool-gear" data-settings="vertical" aria-label="Налаштування: Вертикальна лінія" data-tip="Налаштування: Вертикальна лінія"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg></button><button id="pin-vertical" class="icon-btn" aria-label="Додати до обраного" data-tip="Додати до обраного" data-pin="vertical"><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button></div>
@@ -629,10 +627,10 @@ header .header-right{flex:none;margin-left:auto;gap:6px}
 </section>
 <section hidden class="flyout positions" id="menu-positions" aria-label="Прогнозування та вимірювання">
 <h3>Прогнозування та вимірювання</h3>
-<div class="option"><button data-tool="long" data-name="Довга позиція · LONG"><svg class="ico" aria-hidden="true"><use href="#icon-long"/></svg><span>Довга позиція · LONG</span><kbd>L</kbd></button><button type="button" class="icon-btn tool-gear" data-settings="long" aria-label="Налаштування: Довга позиція · LONG" data-tip="Налаштування: Довга позиція · LONG"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg></button><button id="pin-long" class="icon-btn" aria-label="Додати до обраного" data-tip="Додати до обраного" data-pin="long"><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button></div>
-<div class="option"><button data-tool="short" data-name="Коротка позиція · SHORT"><svg class="ico" aria-hidden="true"><use href="#icon-short"/></svg><span>Коротка позиція · SHORT</span><kbd>S</kbd></button><button type="button" class="icon-btn tool-gear" data-settings="short" aria-label="Налаштування: Коротка позиція · SHORT" data-tip="Налаштування: Коротка позиція · SHORT"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg></button><button id="pin-short" class="icon-btn" aria-label="Додати до обраного" data-tip="Додати до обраного" data-pin="short"><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button></div>
-<div class="option"><button data-tool="long2" data-name="Long2 · без SL / TP"><svg class="ico" aria-hidden="true"><use href="#icon-long2"/></svg><span>Long2 · без SL / TP</span><kbd>Shift+L</kbd></button><button type="button" class="icon-btn tool-gear" data-settings="long2" aria-label="Налаштування: Long2 · без SL / TP" data-tip="Налаштування: Long2 · без SL / TP"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg></button><button id="pin-long2" class="icon-btn" aria-label="Додати до обраного" data-tip="Додати до обраного" data-pin="long2"><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button></div>
-<div class="option"><button data-tool="short2" data-name="Short2 · без SL / TP"><svg class="ico" aria-hidden="true"><use href="#icon-short2"/></svg><span>Short2 · без SL / TP</span><kbd>Shift+S</kbd></button><button type="button" class="icon-btn tool-gear" data-settings="short2" aria-label="Налаштування: Short2 · без SL / TP" data-tip="Налаштування: Short2 · без SL / TP"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg></button><button id="pin-short2" class="icon-btn" aria-label="Додати до обраного" data-tip="Додати до обраного" data-pin="short2"><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button></div>
+<div class="option"><button data-tool="long" data-name="Довга позиція · LONG"><svg class="ico positive" aria-hidden="true"><use href="#icon-long"/></svg><span>Довга позиція · LONG</span><kbd>L</kbd></button><button type="button" class="icon-btn tool-gear" data-settings="long" aria-label="Налаштування: Довга позиція · LONG" data-tip="Налаштування: Довга позиція · LONG"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg></button><button id="pin-long" class="icon-btn" aria-label="Додати до обраного" data-tip="Додати до обраного" data-pin="long"><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button></div>
+<div class="option"><button data-tool="short" data-name="Коротка позиція · SHORT"><svg class="ico negative" aria-hidden="true"><use href="#icon-short"/></svg><span>Коротка позиція · SHORT</span><kbd>S</kbd></button><button type="button" class="icon-btn tool-gear" data-settings="short" aria-label="Налаштування: Коротка позиція · SHORT" data-tip="Налаштування: Коротка позиція · SHORT"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg></button><button id="pin-short" class="icon-btn" aria-label="Додати до обраного" data-tip="Додати до обраного" data-pin="short"><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button></div>
+<div class="option"><button data-tool="long2" data-name="Long2 · без SL / TP"><svg class="ico positive" aria-hidden="true"><use href="#icon-long2"/></svg><span>Long2 · без SL / TP</span><kbd>Shift+L</kbd></button><button type="button" class="icon-btn tool-gear" data-settings="long2" aria-label="Налаштування: Long2 · без SL / TP" data-tip="Налаштування: Long2 · без SL / TP"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg></button><button id="pin-long2" class="icon-btn" aria-label="Додати до обраного" data-tip="Додати до обраного" data-pin="long2"><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button></div>
+<div class="option"><button data-tool="short2" data-name="Short2 · без SL / TP"><svg class="ico negative" aria-hidden="true"><use href="#icon-short2"/></svg><span>Short2 · без SL / TP</span><kbd>Shift+S</kbd></button><button type="button" class="icon-btn tool-gear" data-settings="short2" aria-label="Налаштування: Short2 · без SL / TP" data-tip="Налаштування: Short2 · без SL / TP"><svg class="ico" aria-hidden="true"><use href="#icon-settings"/></svg></button><button id="pin-short2" class="icon-btn" aria-label="Додати до обраного" data-tip="Додати до обраного" data-pin="short2"><svg class="ico" aria-hidden="true"><use href="#icon-star"/></svg></button></div>
 </section>
 <section hidden class="flyout shapes" id="menu-shapes" aria-label="Геометричні фігури">
 <h3>Геометричні фігури</h3>
@@ -2245,7 +2243,7 @@ function setupPanels(){
     chart.styleKey=pref.chartStyle;chart.palette=CHART_STYLES[pref.chartStyle];chart.light=chart.palette.light;
     const area=one('.chart-area');area.style.setProperty('--plot-bg',chart.palette.bg);area.style.setProperty('--plot-text',chart.palette.text);
     const preview=$('chart-style-preview');preview.style.setProperty('--preview-bg',chart.palette.bg);preview.style.setProperty('--preview-up',chart.palette.up);preview.style.setProperty('--preview-down',chart.palette.down);
-    document.documentElement.dataset.theme=pref.theme;chart.draw();syncDrawingToolIconColors();
+    document.documentElement.dataset.theme=pref.theme;chart.draw();
   }
   for(const [id,key] of [['grid-on','grid'],['volume-on','volume'],['auto-props','auto'],['theme','theme'],['chart-style','chartStyle']]){
     $(id).onchange=()=>{pref[key]=['theme','chartStyle'].includes(key)?$(id).value:$(id).checked;appearance();saveUI()};
@@ -2258,9 +2256,7 @@ function setupPanels(){
   };
   function groupFace(group,entry){
     const b=$('pick-'+group);
-    b.innerHTML=icon(entry.dataset.tool==='note'?'notes':entry.dataset.tool);
-    b.dataset.currentTool=entry.dataset.tool;
-    tintToolIcon(b,drawingToolIconColor(entry.dataset.tool));
+    b.replaceChildren(entry.querySelector('svg').cloneNode(true));
     const key=entry.querySelector('kbd').textContent;
     label(b,entry.dataset.name+(key?' · '+key:''));
   }
@@ -2302,7 +2298,6 @@ function setupPanels(){
   function visibility(){
     const mode=chart.hideMode;
     const b=$('pick-visibility');b.innerHTML=icon(mode?'eyeOff':'eye');active(b,!!mode);
-    tintToolIcon(b,'#64a5ff');
     label(b,mode?'Показати все':'Приховати все');
     all('[data-hide]').forEach(el=>active(el,el.dataset.hide===mode));
   }
@@ -2315,7 +2310,6 @@ function setupPanels(){
   function toggles(){
     active($('stay'),chart.keepDrawing);active($('lock'),chart.locked);
     $('lock').innerHTML=icon(chart.locked?'lock':'unlock');
-    tintToolIcon($('lock'),'#a78bfa');tintToolIcon($('stay'),'#26a69a');
     label($('lock'),chart.locked?'Розблокувати малюнки':'Заблокувати всі малюнки');
   }
   $('stay').onclick=()=>{chart.keepDrawing=!chart.keepDrawing;toggles()};
@@ -2360,7 +2354,6 @@ function setupPanels(){
     for(const id of pref.pins){
       const b=document.createElement('button'),entry=toolEntry(id);b.dataset.quick=id;
       b.innerHTML=entry.querySelector('svg').outerHTML;label(b,entry.dataset.name);
-      tintToolIcon(b,drawingToolIconColor(id));
       b.onclick=()=>choose(id);el.append(b);
     }
     $('handle').onpointerdown=e=>{
@@ -2863,27 +2856,6 @@ function drawingDefaults(tool){
   if(tool==='fib1'||tool==='fib2')return {...structuredClone(settings[tool]),extend:false,reverse:false};
   return {color:color??(tool==='rectangle'?'#26a69a':tool==='rectangle2'?'#f05a68':tool==='trend'?'#f05a68':tool==='trend2'?'#26a69a':'#4686f7'),...(tool==='trend'||tool==='trend2'?{text:'',fontSize:14}:{}),...(['long','short','long2','short2','long-no-take','short-no-take'].includes(tool)?{noTake:tool.endsWith('-no-take')||tool.endsWith('2'),noStop:tool.endsWith('2')}:{})};
 }
-const TOOL_ICON_SPECIAL_COLORS={cursor:'#94a3b8',dot:'#f6b737',pointer:'#a78bfa',eraser:'#e87979',sticker:'#f6b737'};
-function drawingToolIconColor(tool){
-  if(TOOL_ICON_SPECIAL_COLORS[tool])return TOOL_ICON_SPECIAL_COLORS[tool];
-  return drawingDefaults(tool)?.color||'#4686f7';
-}
-function tintToolIcon(button,color){
-  const svg=button?.querySelector('svg.ico');
-  if(svg)svg.style.color=color;
-}
-function syncDrawingToolIconColors(){
-  document.querySelectorAll('.flyout [data-tool]').forEach(button=>tintToolIcon(button,drawingToolIconColor(button.dataset.tool)));
-  document.querySelectorAll('[data-current-tool]').forEach(button=>tintToolIcon(button,drawingToolIconColor(button.dataset.currentTool)));
-  document.querySelectorAll('[data-quick]').forEach(button=>tintToolIcon(button,drawingToolIconColor(button.dataset.quick)));
-  const utilityColors={
-    measure:'#e0a83e',zoom:'#64a5ff','zoom-out':'#64a5ff',
-    'pick-magnet':'#e0a83e',stay:'#26a69a',lock:'#a78bfa',
-    'pick-visibility':'#64a5ff','pick-remove':'#f05a68',
-    'chart-appearance':'#bc91ff',favorites:'#f6b737','pick-smile':'#f6b737'
-  };
-  for(const [id,color] of Object.entries(utilityColors))tintToolIcon($(id),color);
-}
 function rememberDrawingColors(original,candidate){
   const type=candidate.type;
   let updated=false;
@@ -2906,7 +2878,7 @@ function rememberDrawingColors(original,candidate){
   }else if(candidate.color!==original.color){
     settings.drawingColors=checkedDrawingColors({...settings.drawingColors,[type]:candidate.color});updated=true;
   }
-  if(updated){persistSettings();syncDrawingToolIconColors()}
+  if(updated)persistSettings();
 }
 const chart=new ManualChart($('chart'),{bar:()=>state.bar,defaults:drawingDefaults,onChange:changed,onSelect:id=>{properties(id);panels?.selection(id)},
   onPending:()=>panels?.sync(),onErase:()=>removeSelected(),onVisibility:()=>panels?.visibility(),onZoom:on=>{$('zoom-out').hidden=!on},onTool:tool=>toolButtons(tool),onHint:s=>$('tool-hint').textContent=s,onError:s=>toast(s,true),onDraw:positionInlineText,onEdit:id=>{properties(id);if(chart.items.find(o=>o.id===id)?.type==='text'){beginInlineText(id);return}panels?.open('properties');const input=$('properties').querySelector('textarea,input');input?.focus();if(selected()?.type==='text')input?.select()},onHover:b=>ohlc(b),onNeedOlder:loadOlder,onReplayPick:pickReplayCandle});
@@ -3504,7 +3476,7 @@ function csv(){
 }
 function fillSettings(){setMagnetMode(settings.magnet,false);for(const k of ['fib1','fib2']){$(k+'-levels').value=settings[k].levels.join(', ');$(k+'-color').value=settings[k].color;
     $(k+'-bg').value=settings[k].bgColor;$(k+'-opacity').value=settings[k].bgOpacity;backgroundControls(k,settings[k]);
-  }syncDrawingToolIconColors();
+  }
 }
 // Pivot Low: confirmed local lows and independent first-touch rays.
 const pivotLow={enabled:readLocal('pivot-low-on',true)!==false,left:3,right:3,offset:.33,color:'#e89b35',width:1.15,bars:null,rays:[]};
@@ -3560,7 +3532,7 @@ function pivotLowDraw(ch){
 }
 function setupPivotLow(){
   pivotLowConfig();const toggle=$('pivot-toggle');
-  const update=()=>{toggle.classList.toggle('active',pivotLow.enabled);toggle.setAttribute('aria-pressed',String(pivotLow.enabled));toggle.title=(pivotLow.enabled?'Вимкнути':'Увімкнути')+' Pivot Low';tintToolIcon(toggle,pivotLow.color);$('pivot-menu-toggle').classList.toggle('active',pivotLow.enabled);$('pivot-menu-toggle').setAttribute('aria-pressed',String(pivotLow.enabled));$('pivot-menu-status').textContent=pivotLow.enabled?'Увімк.':'Вимк.';chart.draw()};
+  const update=()=>{toggle.classList.toggle('active',pivotLow.enabled);toggle.setAttribute('aria-pressed',String(pivotLow.enabled));toggle.title=(pivotLow.enabled?'Вимкнути':'Увімкнути')+' Pivot Low';$('pivot-menu-toggle').classList.toggle('active',pivotLow.enabled);$('pivot-menu-toggle').setAttribute('aria-pressed',String(pivotLow.enabled));$('pivot-menu-status').textContent=pivotLow.enabled?'Увімк.':'Вимк.';chart.draw()};
   toggle.onclick=()=>{pivotLow.enabled=!pivotLow.enabled;saveLocal('pivot-low-on',pivotLow.enabled);update()};
   const persist=()=>saveLocal('pivot-low-config',{left:pivotLow.left,right:pivotLow.right,offset:pivotLow.offset,color:pivotLow.color,width:pivotLow.width});
   for(const k of ['left','right','offset','width','color']){
@@ -3570,7 +3542,7 @@ function setupPivotLow(){
   chart.hooks.onIndicator=pivotLowDraw;update();
 }
 
-function saveFibDefaults(){try{const next={};for(const k of ['fib1','fib2'].filter(k=>!$('modal-'+k).hidden))next[k]={levels:parseLevels($(k+'-levels').value),color:$(k+'-color').value,...readBackground(k)};Object.assign(settings,next);persistSettings();syncDrawingToolIconColors();toast('Налаштування Fibonacci збережено');return true}catch(e){const field=$('modal-fib').querySelector('.fib-group:not([hidden]) input');field?.setCustomValidity(e.message);field?.reportValidity();field?.addEventListener('input',()=>field.setCustomValidity(''),{once:true});toast(e.message,true);return false}}
+function saveFibDefaults(){try{const next={};for(const k of ['fib1','fib2'].filter(k=>!$('modal-'+k).hidden))next[k]={levels:parseLevels($(k+'-levels').value),color:$(k+'-color').value,...readBackground(k)};Object.assign(settings,next);persistSettings();toast('Налаштування Fibonacci збережено');return true}catch(e){const field=$('modal-fib').querySelector('.fib-group:not([hidden]) input');field?.setCustomValidity(e.message);field?.reportValidity();field?.addEventListener('input',()=>field.setCustomValidity(''),{once:true});toast(e.message,true);return false}}
 
 function setupResultCollapse(){
   const button=$('toggle-results'),body=$('result-body'),section=$('strategy-results');
