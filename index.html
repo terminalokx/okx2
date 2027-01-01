@@ -467,8 +467,8 @@ header .header-right{flex:none;margin-left:auto;gap:6px}
   <symbol id="icon-long2" viewBox="0 0 24 24"><path d="M4 20 20 4M8 4h12v12"/></symbol>
   <symbol id="icon-short2" viewBox="0 0 24 24"><path d="M4 4l16 16M8 20h12V8"/></symbol>
   <symbol id="icon-brush" viewBox="0 0 24 24"><path d="M7 14C10 9 18 2 21 2c2 2-6 12-10 15M7 14c-5 0-2 5-6 6 4 2 9 2 10-3zM13 8l3 3"/></symbol>
-  <symbol id="icon-rectangle" viewBox="0 0 24 24"><path stroke="#26a69a" d="M6 5h12m2 2v10m-2 2H6m-2-2V7M2 3h4v4H2zM18 3h4v4h-4zM2 17h4v4H2zM18 17h4v4h-4z"/></symbol>
-  <symbol id="icon-rectangle2" viewBox="0 0 24 24"><path stroke="#f05a68" d="M6 5h12m2 2v10m-2 2H6m-2-2V7M2 3h4v4H2zM18 3h4v4h-4zM2 17h4v4H2zM18 17h4v4h-4z"/></symbol>
+  <symbol id="icon-rectangle" viewBox="0 0 24 24"><path d="M6 5h12m2 2v10m-2 2H6m-2-2V7M2 3h4v4H2zM18 3h4v4h-4zM2 17h4v4H2zM18 17h4v4h-4z"/></symbol>
+  <symbol id="icon-rectangle2" viewBox="0 0 24 24"><path d="M6 5h12m2 2v10m-2 2H6m-2-2V7M2 3h4v4H2zM18 3h4v4h-4zM2 17h4v4H2zM18 17h4v4h-4z"/></symbol>
   <symbol id="icon-ellipse" viewBox="0 0 24 24"><path d="M2 12a10 7 0 1 0 20 0a10 7 0 1 0-20 0"/></symbol>
   <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M2 22 21 3m-11 3 11-3-3 11"/></symbol>
   <symbol id="icon-text" viewBox="0 0 24 24"><path d="M5 7V4h14v3M12 4v16m-4 0h8"/></symbol>
@@ -2245,7 +2245,7 @@ function setupPanels(){
     chart.styleKey=pref.chartStyle;chart.palette=CHART_STYLES[pref.chartStyle];chart.light=chart.palette.light;
     const area=one('.chart-area');area.style.setProperty('--plot-bg',chart.palette.bg);area.style.setProperty('--plot-text',chart.palette.text);
     const preview=$('chart-style-preview');preview.style.setProperty('--preview-bg',chart.palette.bg);preview.style.setProperty('--preview-up',chart.palette.up);preview.style.setProperty('--preview-down',chart.palette.down);
-    document.documentElement.dataset.theme=pref.theme;chart.draw();
+    document.documentElement.dataset.theme=pref.theme;chart.draw();syncDrawingToolIconColors();
   }
   for(const [id,key] of [['grid-on','grid'],['volume-on','volume'],['auto-props','auto'],['theme','theme'],['chart-style','chartStyle']]){
     $(id).onchange=()=>{pref[key]=['theme','chartStyle'].includes(key)?$(id).value:$(id).checked;appearance();saveUI()};
@@ -2259,6 +2259,8 @@ function setupPanels(){
   function groupFace(group,entry){
     const b=$('pick-'+group);
     b.innerHTML=icon(entry.dataset.tool==='note'?'notes':entry.dataset.tool);
+    b.dataset.currentTool=entry.dataset.tool;
+    tintToolIcon(b,drawingToolIconColor(entry.dataset.tool));
     const key=entry.querySelector('kbd').textContent;
     label(b,entry.dataset.name+(key?' · '+key:''));
   }
@@ -2300,6 +2302,7 @@ function setupPanels(){
   function visibility(){
     const mode=chart.hideMode;
     const b=$('pick-visibility');b.innerHTML=icon(mode?'eyeOff':'eye');active(b,!!mode);
+    tintToolIcon(b,'#64a5ff');
     label(b,mode?'Показати все':'Приховати все');
     all('[data-hide]').forEach(el=>active(el,el.dataset.hide===mode));
   }
@@ -2312,6 +2315,7 @@ function setupPanels(){
   function toggles(){
     active($('stay'),chart.keepDrawing);active($('lock'),chart.locked);
     $('lock').innerHTML=icon(chart.locked?'lock':'unlock');
+    tintToolIcon($('lock'),'#a78bfa');tintToolIcon($('stay'),'#26a69a');
     label($('lock'),chart.locked?'Розблокувати малюнки':'Заблокувати всі малюнки');
   }
   $('stay').onclick=()=>{chart.keepDrawing=!chart.keepDrawing;toggles()};
@@ -2356,6 +2360,7 @@ function setupPanels(){
     for(const id of pref.pins){
       const b=document.createElement('button'),entry=toolEntry(id);b.dataset.quick=id;
       b.innerHTML=entry.querySelector('svg').outerHTML;label(b,entry.dataset.name);
+      tintToolIcon(b,drawingToolIconColor(id));
       b.onclick=()=>choose(id);el.append(b);
     }
     $('handle').onpointerdown=e=>{
@@ -2858,6 +2863,27 @@ function drawingDefaults(tool){
   if(tool==='fib1'||tool==='fib2')return {...structuredClone(settings[tool]),extend:false,reverse:false};
   return {color:color??(tool==='rectangle'?'#26a69a':tool==='rectangle2'?'#f05a68':tool==='trend'?'#f05a68':tool==='trend2'?'#26a69a':'#4686f7'),...(tool==='trend'||tool==='trend2'?{text:'',fontSize:14}:{}),...(['long','short','long2','short2','long-no-take','short-no-take'].includes(tool)?{noTake:tool.endsWith('-no-take')||tool.endsWith('2'),noStop:tool.endsWith('2')}:{})};
 }
+const TOOL_ICON_SPECIAL_COLORS={cursor:'#94a3b8',dot:'#f6b737',pointer:'#a78bfa',eraser:'#e87979',sticker:'#f6b737'};
+function drawingToolIconColor(tool){
+  if(TOOL_ICON_SPECIAL_COLORS[tool])return TOOL_ICON_SPECIAL_COLORS[tool];
+  return drawingDefaults(tool)?.color||'#4686f7';
+}
+function tintToolIcon(button,color){
+  const svg=button?.querySelector('svg.ico');
+  if(svg)svg.style.color=color;
+}
+function syncDrawingToolIconColors(){
+  document.querySelectorAll('.flyout [data-tool]').forEach(button=>tintToolIcon(button,drawingToolIconColor(button.dataset.tool)));
+  document.querySelectorAll('[data-current-tool]').forEach(button=>tintToolIcon(button,drawingToolIconColor(button.dataset.currentTool)));
+  document.querySelectorAll('[data-quick]').forEach(button=>tintToolIcon(button,drawingToolIconColor(button.dataset.quick)));
+  const utilityColors={
+    measure:'#e0a83e',zoom:'#64a5ff','zoom-out':'#64a5ff',
+    'pick-magnet':'#e0a83e',stay:'#26a69a',lock:'#a78bfa',
+    'pick-visibility':'#64a5ff','pick-remove':'#f05a68',
+    'chart-appearance':'#bc91ff',favorites:'#f6b737','pick-smile':'#f6b737'
+  };
+  for(const [id,color] of Object.entries(utilityColors))tintToolIcon($(id),color);
+}
 function rememberDrawingColors(original,candidate){
   const type=candidate.type;
   let updated=false;
@@ -2880,7 +2906,7 @@ function rememberDrawingColors(original,candidate){
   }else if(candidate.color!==original.color){
     settings.drawingColors=checkedDrawingColors({...settings.drawingColors,[type]:candidate.color});updated=true;
   }
-  if(updated)persistSettings();
+  if(updated){persistSettings();syncDrawingToolIconColors()}
 }
 const chart=new ManualChart($('chart'),{bar:()=>state.bar,defaults:drawingDefaults,onChange:changed,onSelect:id=>{properties(id);panels?.selection(id)},
   onPending:()=>panels?.sync(),onErase:()=>removeSelected(),onVisibility:()=>panels?.visibility(),onZoom:on=>{$('zoom-out').hidden=!on},onTool:tool=>toolButtons(tool),onHint:s=>$('tool-hint').textContent=s,onError:s=>toast(s,true),onDraw:positionInlineText,onEdit:id=>{properties(id);if(chart.items.find(o=>o.id===id)?.type==='text'){beginInlineText(id);return}panels?.open('properties');const input=$('properties').querySelector('textarea,input');input?.focus();if(selected()?.type==='text')input?.select()},onHover:b=>ohlc(b),onNeedOlder:loadOlder,onReplayPick:pickReplayCandle});
@@ -3478,7 +3504,7 @@ function csv(){
 }
 function fillSettings(){setMagnetMode(settings.magnet,false);for(const k of ['fib1','fib2']){$(k+'-levels').value=settings[k].levels.join(', ');$(k+'-color').value=settings[k].color;
     $(k+'-bg').value=settings[k].bgColor;$(k+'-opacity').value=settings[k].bgOpacity;backgroundControls(k,settings[k]);
-  }
+  }syncDrawingToolIconColors();
 }
 // Pivot Low: confirmed local lows and independent first-touch rays.
 const pivotLow={enabled:readLocal('pivot-low-on',true)!==false,left:3,right:3,offset:.33,color:'#e89b35',width:1.15,bars:null,rays:[]};
@@ -3534,7 +3560,7 @@ function pivotLowDraw(ch){
 }
 function setupPivotLow(){
   pivotLowConfig();const toggle=$('pivot-toggle');
-  const update=()=>{toggle.classList.toggle('active',pivotLow.enabled);toggle.setAttribute('aria-pressed',String(pivotLow.enabled));toggle.title=(pivotLow.enabled?'Вимкнути':'Увімкнути')+' Pivot Low';$('pivot-menu-toggle').classList.toggle('active',pivotLow.enabled);$('pivot-menu-toggle').setAttribute('aria-pressed',String(pivotLow.enabled));$('pivot-menu-status').textContent=pivotLow.enabled?'Увімк.':'Вимк.';chart.draw()};
+  const update=()=>{toggle.classList.toggle('active',pivotLow.enabled);toggle.setAttribute('aria-pressed',String(pivotLow.enabled));toggle.title=(pivotLow.enabled?'Вимкнути':'Увімкнути')+' Pivot Low';tintToolIcon(toggle,pivotLow.color);$('pivot-menu-toggle').classList.toggle('active',pivotLow.enabled);$('pivot-menu-toggle').setAttribute('aria-pressed',String(pivotLow.enabled));$('pivot-menu-status').textContent=pivotLow.enabled?'Увімк.':'Вимк.';chart.draw()};
   toggle.onclick=()=>{pivotLow.enabled=!pivotLow.enabled;saveLocal('pivot-low-on',pivotLow.enabled);update()};
   const persist=()=>saveLocal('pivot-low-config',{left:pivotLow.left,right:pivotLow.right,offset:pivotLow.offset,color:pivotLow.color,width:pivotLow.width});
   for(const k of ['left','right','offset','width','color']){
@@ -3544,7 +3570,7 @@ function setupPivotLow(){
   chart.hooks.onIndicator=pivotLowDraw;update();
 }
 
-function saveFibDefaults(){try{const next={};for(const k of ['fib1','fib2'].filter(k=>!$('modal-'+k).hidden))next[k]={levels:parseLevels($(k+'-levels').value),color:$(k+'-color').value,...readBackground(k)};Object.assign(settings,next);persistSettings();toast('Налаштування Fibonacci збережено');return true}catch(e){const field=$('modal-fib').querySelector('.fib-group:not([hidden]) input');field?.setCustomValidity(e.message);field?.reportValidity();field?.addEventListener('input',()=>field.setCustomValidity(''),{once:true});toast(e.message,true);return false}}
+function saveFibDefaults(){try{const next={};for(const k of ['fib1','fib2'].filter(k=>!$('modal-'+k).hidden))next[k]={levels:parseLevels($(k+'-levels').value),color:$(k+'-color').value,...readBackground(k)};Object.assign(settings,next);persistSettings();syncDrawingToolIconColors();toast('Налаштування Fibonacci збережено');return true}catch(e){const field=$('modal-fib').querySelector('.fib-group:not([hidden]) input');field?.setCustomValidity(e.message);field?.reportValidity();field?.addEventListener('input',()=>field.setCustomValidity(''),{once:true});toast(e.message,true);return false}}
 
 function setupResultCollapse(){
   const button=$('toggle-results'),body=$('result-body'),section=$('strategy-results');
